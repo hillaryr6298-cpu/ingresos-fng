@@ -1,0 +1,30 @@
+appId: mx.grupofng.ingresos
+productName: Ingresos FNG
+directories:
+  output: ../dist-desktop
+  buildResources: build
+files:
+  - main.js
+  - seguridad.js
+  - actualizador.js
+  - sin-conexion.html
+  - config.json
+  - build/icon.png
+  - package.json
+win:
+  target: nsis
+  icon: build/icon.ico
+nsis:
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Ingresos FNG
+linux:
+  target: dir
+  icon: build/icon.png
+  category: Office
+publish:
+  provider: github
+  owner: hillaryr6298-cpu
+  repo: ingresos-fng

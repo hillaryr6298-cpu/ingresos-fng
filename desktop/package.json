@@ -1,0 +1,24 @@
+{
+  "name": "ingresos-fng-escritorio",
+  "productName": "Ingresos FNG",
+  "version": "1.0.0",
+  "description": "Registro de Ingresos de Grupo FNG (aplicación de escritorio)",
+  "private": true,
+  "type": "module",
+  "main": "main.js",
+  "author": "Grupo FNG",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/*.test.js\"",
+    "iconos": "python3 -I scripts/generar-iconos.py ../src/assets/emblema.png build",
+    "empaquetar:linux": "electron-builder --linux dir --config electron-builder.yml",
+    "empaquetar:windows": "electron-builder --win nsis --config electron-builder.yml --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.9"
+  },
+  "devDependencies": {
+    "electron": "45.8.1",
+    "electron-builder": "26.15.0"
+  }
+}
