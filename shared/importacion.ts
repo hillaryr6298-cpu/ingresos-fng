@@ -19,7 +19,8 @@ function distancia(a: string, b: string): number {
   }
   return previa[n]
 }
-const parecidos = (a: string, b: string) => distancia(a, b) <= (Math.min(a.length, b.length) < 8 ? 1 : 2)
+const numeros = (c: string) => c.replace(/\D+/g, ' ').trim()
+const parecidos = (a: string, b: string) => numeros(a) === numeros(b) && distancia(a, b) <= (Math.min(a.length, b.length) < 8 ? 1 : 2)
 const palabras = (c: string) => new Set(c.split(' '))
 const subconjuntoPropio = (a: Set<string>, b: Set<string>) => a.size >= 2 && a.size < b.size && [...a].every((p) => b.has(p))
 

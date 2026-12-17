@@ -39,6 +39,10 @@ describe('proponerUnificacion', () => {
     const ps = proponerUnificacion(['NEFTALI ALTAMIRANO', 'NEFTALI PEREZ', 'SERGIO ALEXIS', 'SERGIO LOPEZ'], [])
     expect(ps.every((p) => p.estado === 'nuevo' && (p.destino === null || claveCatalogo(p.destino) === claveCatalogo(p.valor)))).toBe(true)
   })
+  it('no une valores que solo difieren en números (BASE 1 / BASE 2)', () => {
+    const ps = proponerUnificacion(['RECLUTADOR 01', 'RECLUTADOR 02', 'RECLUTADOR 01'], [])
+    expect(ps.every((p) => p.estado === 'nuevo' || p.estado === 'exacto')).toBe(true)
+  })
   it('cuenta ocurrencias por valor', () => {
     expect(por(proponerUnificacion(['A1', 'a1', 'B2'], []), 'A1').ocurrencias).toBe(2)
   })

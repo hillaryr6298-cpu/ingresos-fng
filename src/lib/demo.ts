@@ -22,7 +22,8 @@ export function datosDemo() {
     const m = new Map(proponerUnificacion(valores, []).map((p) => [claveCatalogo(p.valor), p.estado === 'probable' && p.destino ? p.destino : p.valor]))
     return (v) => m.get(claveCatalogo(String(v ?? ''))) ?? String(v ?? '').trim()
   }
-  const [base, area, empresa, puesto, rec] = [1, 2, 3, 4, 9].map(unificar)
+  const [base, area, empresa, puesto] = [1, 2, 3, 4].map(unificar)
+  const rec = (v: unknown) => String(v ?? '').trim() // los reclutadores del demo están anonimizados ("RECLUTADOR 01…") y se parecerían entre sí
   const cats: Record<NombreCatalogo, Map<string, Catalogo>> = { bases: new Map(), areas: new Map(), empresas: new Map(), puestos: new Map(), reclutadores: new Map() }
   const id = (c: NombreCatalogo, nombre: string) => {
     const k = slug(nombre) || 'sin-dato'
