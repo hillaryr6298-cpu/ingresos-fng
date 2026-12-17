@@ -206,3 +206,11 @@ details.datos summary { cursor: pointer; color: var(--marino); font-size: 12.5px
   details.datos { display: block; }
   details.datos > summary { display: none; }
 }
+
+/* Catálogos, usuarios, auditoría */
+.pestanas { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 12px; }
+.cambios { display: grid; gap: 6px; margin: 0; }
+.cambios > div { display: grid; grid-template-columns: 170px 1fr; gap: 10px; font-size: 13px; }
+.cambios dt { color: var(--ink-3); }
+.cambios dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .cambios > div { grid-template-columns: 1fr; gap: 0; } }

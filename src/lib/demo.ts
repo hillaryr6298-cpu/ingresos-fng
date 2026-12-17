@@ -44,7 +44,8 @@ export function datosDemo() {
     if (m) ss[iid] = { monto: m, tipo: inferirTipoSueldo(m) }
   })
   const catalogos = Object.fromEntries(Object.entries(cats).map(([k, v]) => [k, [...v.values()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))])) as Record<NombreCatalogo, Catalogo[]>
-  return { ingresos: ings, sueldos: ss, catalogos }
+  const perfiles = [{ id: 'demo', nombre: 'Persona Demo', rol: 'admin', activo: true, email: 'demo@ejemplo.invalid' }, { id: 'p2', nombre: 'Auxiliar Demo', rol: 'capturista', activo: true, email: 'aux@ejemplo.invalid' }]
+  return { ingresos: ings, sueldos: ss, catalogos, perfiles }
 }
 
 let contador = 0

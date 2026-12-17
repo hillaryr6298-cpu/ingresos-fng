@@ -27,7 +27,7 @@ const porNombre = (a: Catalogo, b: Catalogo) => a.nombre.localeCompare(b.nombre,
 export async function cargarTodo(): Promise<void> {
   if (import.meta.env.VITE_DEMO === '1') {
     const d = (await import('./demo')).datosDemo()
-    ingresos.value = d.ingresos; sueldos.value = d.sueldos; catalogos.value = d.catalogos; cargando.value = false
+    ingresos.value = d.ingresos; sueldos.value = d.sueldos; catalogos.value = d.catalogos; perfiles.value = d.perfiles; cargando.value = false
     return
   }
   try {
