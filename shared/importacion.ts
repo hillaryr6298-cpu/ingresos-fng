@@ -1,4 +1,4 @@
-import { NOMBRE_MES, normalizarNombre, parseSueldo, type TipoMovimiento } from './dominio'
+import { NOMBRE_MES, normalizarNombre, parseSueldo, type TipoMovimiento } from './dominio.ts'
 
 /** Clave para comparar valores de catálogo: mayúsculas, sin acentos ni puntuación, espacios únicos. */
 export function claveCatalogo(s: string): string {

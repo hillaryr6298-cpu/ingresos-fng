@@ -1,4 +1,4 @@
-import { anioDeFecha, mesDeFecha, type IngresoInput } from './dominio'
+import { anioDeFecha, mesDeFecha, type IngresoInput } from './dominio.ts'
 
 export type Ingreso = IngresoInput & { id: string; version: number; anulado: boolean; motivo_anulacion?: string }
 export type FiltroGraficas = { anio: number; empresa_id?: string; base_id?: string; area_id?: string }
