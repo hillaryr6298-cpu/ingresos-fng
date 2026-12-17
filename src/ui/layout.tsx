@@ -3,6 +3,8 @@ import type { ComponentChildren } from 'preact'
 import emblema from '../assets/emblema.png'
 import { ETIQUETA_ROL, cerrarSesion, sesion } from '../lib/auth'
 import { Icono } from './componentes/iconos'
+import { IngresoForm } from './componentes/ingreso-form'
+import { ingresoAbierto } from './estado'
 import { RUTAS, type Ruta } from './rutas'
 
 export const menuAbierto = signal(false)
@@ -35,6 +37,7 @@ export function Layout({ ruta, children }: { ruta: Ruta; children: ComponentChil
       <main class="contenido" id="contenido">
         <button class="btn menu-movil" type="button" onClick={() => (menuAbierto.value = true)} aria-label="Abrir menú"><Icono n="menu" /> Menú</button>
         {children}
+        {ingresoAbierto.value !== undefined && <IngresoForm key={ingresoAbierto.value ?? 'nuevo'} id={ingresoAbierto.value} onCerrar={() => (ingresoAbierto.value = undefined)} />}
       </main>
     </div>
   )

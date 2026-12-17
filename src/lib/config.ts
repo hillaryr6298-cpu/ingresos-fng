@@ -4,3 +4,4 @@ export const PROJECT_ID: string = import.meta.env.VITE_APPWRITE_PROJECT ?? '6ae5
 export const DB_ID = 'fng'
 export const PREFIJO_TABLAS = 'ing_'
 export const FUNCTION_ID: string = import.meta.env.VITE_APPWRITE_FUNCTION ?? 'ingresos-api'
+

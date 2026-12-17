@@ -25,6 +25,11 @@ const aCatalogo = (r: Record<string, any>): Catalogo => ({ id: r.$id, nombre: r.
 const porNombre = (a: Catalogo, b: Catalogo) => a.nombre.localeCompare(b.nombre, 'es')
 
 export async function cargarTodo(): Promise<void> {
+  if (import.meta.env.VITE_DEMO === '1') {
+    const d = (await import('./demo')).datosDemo()
+    ingresos.value = d.ingresos; sueldos.value = d.sueldos; catalogos.value = d.catalogos; cargando.value = false
+    return
+  }
   try {
     const verSueldos = !!sesion.value && puedeVerSueldos(sesion.value.rol)
     const [ings, ps, ...cats] = await Promise.all([
@@ -60,6 +65,7 @@ export function integrarIngreso(doc: Ingreso & { sueldo?: Sueldo | null }) {
 
 /** Suscribe a cambios en vivo. Además refresca al volver a la pestaña y cada 2 min como respaldo. */
 export function suscribir(): () => void {
+  if (import.meta.env.VITE_DEMO === '1') return () => {}
   const canal = (t: string) => `tablesdb.${DB_ID}.tables.${tabla(t)}.rows`
   const tipoDe = (events: string[]) => events.find((e) => /\.(create|update|delete)$/.test(e))?.split('.').pop() as 'create' | 'update' | 'delete' | undefined
   const verSueldos = !!sesion.value && puedeVerSueldos(sesion.value.rol)

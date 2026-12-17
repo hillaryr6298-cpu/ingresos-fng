@@ -8,6 +8,7 @@ export type RespuestaApi<T = Record<string, unknown>> =
 
 /** Llama a la Function única. Nunca lanza por errores de negocio: devuelve ok:false. */
 export async function ejecutar<T = Record<string, unknown>>(modulo: string, cuerpo: Record<string, unknown>): Promise<RespuestaApi<T>> {
+  if (import.meta.env.VITE_DEMO === '1') return (await import('./demo')).ejecutarDemo(modulo, cuerpo) as unknown as RespuestaApi<T>
   try {
     const e = await functions.createExecution({
       functionId: FUNCTION_ID, body: JSON.stringify({ modulo, ...cuerpo }), async: false,

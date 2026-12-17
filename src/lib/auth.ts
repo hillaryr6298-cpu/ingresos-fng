@@ -16,6 +16,7 @@ export type Comprobacion = { estado: 'ok'; sesion: Sesion } | { estado: 'invalid
 
 /** Lee el perfil del usuario autenticado. Un perfil inactivo cierra la sesión; un fallo de red no. */
 export async function comprobarSesion(): Promise<Comprobacion> {
+  if (import.meta.env.VITE_DEMO === '1') return { estado: 'ok', sesion: (await import('./demo')).sesionDemo() }
   try {
     const u = await account.get()
     const p = await tdb.getRow({ databaseId: DB_ID, tableId: tabla('perfiles'), rowId: u.$id })
