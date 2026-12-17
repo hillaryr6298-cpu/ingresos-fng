@@ -98,7 +98,7 @@ async function semilla() {
     }
 }
 
-if (!(await existe(() => tdb.get({ databaseId: DB })))) { await tdb.create({ databaseId: DB, name: 'Ingresos FNG' }); console.log('+ base de datos', DB) }
+if (!(await existe(() => tdb.get({ databaseId: DB })))) { await tdb.create({ databaseId: DB, name: 'FNG' }); console.log('+ base de datos', DB) }
 for (const t of tablas) await asegurarTabla(t)
 await semilla()
 console.log('Listo.')

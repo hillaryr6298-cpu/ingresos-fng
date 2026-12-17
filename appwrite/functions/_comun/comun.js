@@ -1,6 +1,9 @@
 import { Account, Client, ID, Query, TablesDB, Users } from 'node-appwrite'
+import { conPrefijo } from './prefijo.js'
 
-export const DB = 'ingresos'
+// Base compartida del proyecto (el plan Free permite una sola); las tablas de este sistema llevan el prefijo `ing_`.
+export const DB = 'fng'
+export const PREFIJO_TABLAS = 'ing_'
 export { ID, Query }
 
 /** Clientes de servidor con la API key dinámica que Appwrite inyecta en cada ejecución. */
@@ -9,7 +12,7 @@ export function clientes(req) {
     .setEndpoint(process.env.APPWRITE_FUNCTION_API_ENDPOINT)
     .setProject(process.env.APPWRITE_FUNCTION_PROJECT_ID)
     .setKey(req.headers['x-appwrite-key'])
-  return { tdb: new TablesDB(c), users: new Users(c) }
+  return { tdb: conPrefijo(new TablesDB(c), PREFIJO_TABLAS), users: new Users(c) }
 }
 
 /** Comprueba correo+contraseña abriendo una sesión efímera con un cliente sin credenciales. */

@@ -2,7 +2,8 @@
 // Uso: APPWRITE_API_KEY=... APPWRITE_PROJECT=... node appwrite/test-permisos.mjs  (crea y borra sus propios datos de prueba)
 import { Account, Client, Functions, ID, Query, TablesDB } from 'node-appwrite'
 import { randomBytes } from 'node:crypto'
-import { DB, ENDPOINT, PROJECT, cliente } from './cliente.mjs'
+import { DB, ENDPOINT, FUNCION, PREFIJO_TABLAS, PROJECT, cliente } from './cliente.mjs'
+import { conPrefijo } from './functions/_comun/prefijo.js'
 import { etiquetaDeRol } from '../shared/dominio.ts'
 
 const { tdb: admin, users } = cliente()
@@ -34,10 +35,10 @@ async function sesion(u) {
   const c = new Client().setEndpoint(ENDPOINT).setProject(PROJECT).setJWT(jwt)
   const yo = await new Account(c).get()
   if (yo.$id !== u.id) throw new Error('El cliente de prueba no quedó autenticado')
-  return { tdb: new TablesDB(c), fn: new Functions(c), sessionId: s.$id }
+  return { tdb: conPrefijo(new TablesDB(c), PREFIJO_TABLAS), fn: new Functions(c), sessionId: s.$id }
 }
 async function api(s, cuerpo, cabeceras = {}) {
-  const e = await s.fn.createExecution({ functionId: 'api', body: JSON.stringify(cuerpo), async: false, xpath: '/', method: 'POST', headers: { 'content-type': 'application/json', ...cabeceras } })
+  const e = await s.fn.createExecution({ functionId: FUNCION, body: JSON.stringify(cuerpo), async: false, xpath: '/', method: 'POST', headers: { 'content-type': 'application/json', ...cabeceras } })
   let body = {}
   try { body = JSON.parse(e.responseBody) } catch { /* vacío */ }
   return { status: e.responseStatusCode, body }
@@ -160,9 +161,9 @@ try {
   ok(sup.status === 400 || sup.status === 403, `Appwrite rechaza cabeceras x-appwrite-* del cliente (${sup.status})`)
   const anon = new Client().setEndpoint(ENDPOINT).setProject(PROJECT)
   let bloqueado = false
-  try { const e = await new Functions(anon).createExecution({ functionId: 'api', body: '{}', async: false, xpath: '/', method: 'POST', headers: { 'content-type': 'application/json' } }); bloqueado = e.responseStatusCode >= 400 } catch (e) { bloqueado = e.code === 401 || e.code === 403 }
+  try { const e = await new Functions(anon).createExecution({ functionId: FUNCION, body: '{}', async: false, xpath: '/', method: 'POST', headers: { 'content-type': 'application/json' } }); bloqueado = e.responseStatusCode >= 400 } catch (e) { bloqueado = e.code === 401 || e.code === 403 }
   ok(bloqueado, 'invitado (sin sesión) no puede ejecutar la API')
-  ok(await rechaza(() => new TablesDB(anon).listRows({ databaseId: DB, tableId: 'ingresos' })), 'invitado no lee ingresos')
+  ok(await rechaza(() => conPrefijo(new TablesDB(anon), PREFIJO_TABLAS).listRows({ databaseId: DB, tableId: 'ingresos' })), 'invitado no lee ingresos')
   let registro = false
   try { await new Account(anon).create({ userId: ID.unique(), email: `anon-${sufijo}@fng-test.invalid`, password: 'Auditoria-Prueba-9x#Qz' }); registro = true } catch { /* cerrado */ }
   ok(!registro, 'el auto-registro está cerrado')
