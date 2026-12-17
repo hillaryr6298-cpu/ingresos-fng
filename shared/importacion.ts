@@ -20,7 +20,12 @@ function distancia(a: string, b: string): number {
   return previa[n]
 }
 const numeros = (c: string) => c.replace(/\D+/g, ' ').trim()
-const parecidos = (a: string, b: string) => numeros(a) === numeros(b) && distancia(a, b) <= (Math.min(a.length, b.length) < 8 ? 1 : 2)
+/** Palabras cortas distintas (A/B/C, B1/B2…) son niveles o números, no erratas. */
+const nivelDistinto = (a: string, b: string) => {
+  const x = a.split(' '), y = b.split(' ')
+  return x.length === y.length && x.some((t, i) => t !== y[i] && t.length <= 2 && y[i].length <= 2)
+}
+const parecidos = (a: string, b: string) => numeros(a) === numeros(b) && !nivelDistinto(a, b) && distancia(a, b) <= (Math.min(a.length, b.length) < 8 ? 1 : 2)
 const palabras = (c: string) => new Set(c.split(' '))
 const subconjuntoPropio = (a: Set<string>, b: Set<string>) => a.size >= 2 && a.size < b.size && [...a].every((p) => b.has(p))
 

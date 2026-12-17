@@ -43,6 +43,10 @@ describe('proponerUnificacion', () => {
     const ps = proponerUnificacion(['RECLUTADOR 01', 'RECLUTADOR 02', 'RECLUTADOR 01'], [])
     expect(ps.every((p) => p.estado === 'nuevo' || p.estado === 'exacto')).toBe(true)
   })
+  it('no une niveles distintos que solo cambian una letra (MECANICO A / B / C)', () => {
+    const ps = proponerUnificacion(['MECANICO A', 'MECANICO B', 'MECANICO C', 'MECANICO B'], [])
+    expect(ps.every((p) => p.estado === 'nuevo')).toBe(true)
+  })
   it('cuenta ocurrencias por valor', () => {
     expect(por(proponerUnificacion(['A1', 'a1', 'B2'], []), 'A1').ocurrencias).toBe(2)
   })
