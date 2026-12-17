@@ -5,7 +5,7 @@ import { claveCatalogo, mapearMovimiento, proponerUnificacion } from '../../shar
 import type { Catalogo, Sueldo } from './datos'
 import hoja from './__fixtures__/hoja-ingresos.json'
 import type { Sesion } from './auth'
-import { ingresos, sueldos, type NombreCatalogo } from './store'
+import { catalogos, ingresos, sueldos, type NombreCatalogo } from './store'
 import { hoyLocal } from './formato'
 
 const slug = (s: string) => claveCatalogo(s).toLowerCase().replace(/\s+/g, '-')
@@ -54,6 +54,26 @@ const bad = (status: number, mensaje: string, errores: { campo: string; mensaje:
 /** Simula la Function `ingresos-api` (solo el módulo de ingresos) sobre el almacén en memoria. */
 export async function ejecutarDemo(modulo: string, c: Record<string, any>) {
   await new Promise((r) => setTimeout(r, 120))
+  if (modulo === 'catalogos' && c.accion === 'crear') {
+    const lista = catalogos.value[c.catalogo as NombreCatalogo]
+    if (!lista.some((x) => claveCatalogo(x.nombre) === claveCatalogo(String(c.nombre)))) {
+      const nuevo = { id: `c${++contador}`, nombre: limpiarNombre(String(c.nombre)), alias: [], activo: true }
+      catalogos.value = { ...catalogos.value, [c.catalogo]: [...lista, nuevo] }
+    }
+    return { ok: true as const }
+  }
+  if (modulo === 'importar') {
+    const filas = (c.filas ?? []) as IngresoInput[]
+    const claves = new Set(ingresos.value.map((i) => `${normalizarNombre(i.nombre)}|${i.fecha_ingreso}`))
+    const nuevas = filas.filter((f) => !claves.has(`${normalizarNombre(f.nombre)}|${f.fecha_ingreso}`))
+    if (!c.confirmar) return { ok: true as const, validas: nuevas.length, errores: [], existentes: filas.length - nuevas.length }
+    for (const { sueldo, ...f } of nuevas) {
+      const id = `n${++contador}`
+      ingresos.value = [...ingresos.value, { ...f, nota: f.nota ?? '', id, version: 1, anulado: false, motivo_anulacion: '' }]
+      if (sueldo) sueldos.value = { ...sueldos.value, [id]: sueldo }
+    }
+    return { ok: true as const, creadas: nuevas.length, omitidas: filas.length - nuevas.length }
+  }
   if (modulo !== 'ingresos') return { ok: true as const }
   const { accion, id, version, datos, motivo } = c as { accion: string; id?: string; version?: number; datos?: IngresoInput; motivo?: string }
   const previa = id ? ingresos.value.find((i) => i.id === id) : undefined

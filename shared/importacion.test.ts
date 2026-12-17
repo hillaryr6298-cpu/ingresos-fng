@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { claveCatalogo, proponerUnificacion, mapearMovimiento, parsearHoja } from './importacion'
+import { claveCatalogo, proponerUnificacion, mapearMovimiento, parsearHoja, construirFilas, destinoDe, type RegistroExcel } from './importacion'
 import hoja from '../src/lib/__fixtures__/hoja-ingresos.json'
 
 const por = (ps: ReturnType<typeof proponerUnificacion>, valor: string) => ps.find((p) => claveCatalogo(p.valor) === claveCatalogo(valor))!
@@ -96,5 +96,34 @@ describe('parsearHoja', () => {
   })
   it('sin la columna NOMBRE → error general en la fila 1', () => {
     expect(parsearHoja([['FOO'], ['x']]).errores[0].fila).toBe(1)
+  })
+})
+
+describe('destinoDe y construirFilas', () => {
+  const reg = (o: Partial<RegistroExcel> = {}): RegistroExcel => ({
+    fila: 2, nombre: 'Ana  Pérez', base: 'cuauhtemoc', area: 'OPERACIONES', empresa: 'FNG', puesto: 'OPERADOR', fecha: '2026-03-02', sueldo: 1500, reclutador: 'Sergio', movimiento: 'REP (BAJA)', ...o,
+  })
+  const ids = {
+    bases: { CUAUHTEMOC: 'b1' }, areas: { OPERACIONES: 'a1' }, empresas: { FNG: 'e1' }, puestos: { OPERADOR: 'p1' }, reclutadores: { SERGIO: 'r1' },
+  }
+  it('arma las filas con ids, movimiento, nota y tipo de sueldo', () => {
+    const [f] = construirFilas([reg()], ids)
+    expect(f).toMatchObject({ nombre: 'ANA PÉREZ', base_id: 'b1', area_id: 'a1', empresa_id: 'e1', puesto_id: 'p1', reclutador_id: 'r1',
+      fecha_ingreso: '2026-03-02', tipo_movimiento: 'REPOSICION', sueldo: { monto: 1500, tipo: 'DIARIO' } })
+    expect(f.nota).toBe('BAJA')
+  })
+  it('sin sueldo legible deja sueldo en null', () => {
+    expect(construirFilas([reg({ sueldo: null })], ids)[0].sueldo).toBeNull()
+  })
+  it('un valor sin id resuelto lanza error con la fila', () => {
+    expect(() => construirFilas([reg({ reclutador: 'Otro' })], ids)).toThrow(/fila 2/i)
+  })
+  it('destinoDe: ambiguo exige decisión; "OTRA" conserva el valor', () => {
+    const p = { valor: 'SERGIO', ocurrencias: 3, destino: null, estado: 'ambiguo' as const }
+    expect(() => destinoDe(p, undefined)).toThrow(/decid/i)
+    expect(destinoDe(p, 'OTRA')).toBe('SERGIO')
+    expect(destinoDe(p, 'SERGIO ALEXIS')).toBe('SERGIO ALEXIS')
+    expect(destinoDe({ valor: 'SERGUIO', ocurrencias: 1, destino: 'SERGIO', estado: 'probable' }, undefined)).toBe('SERGIO')
+    expect(destinoDe({ valor: 'X', ocurrencias: 1, destino: null, estado: 'nuevo' }, undefined)).toBe('X')
   })
 })

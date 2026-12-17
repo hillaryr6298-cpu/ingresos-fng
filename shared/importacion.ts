@@ -1,4 +1,4 @@
-import { NOMBRE_MES, normalizarNombre, parseSueldo, type TipoMovimiento } from './dominio.ts'
+import { NOMBRE_MES, inferirTipoSueldo, limpiarNombre, normalizarNombre, parseSueldo, type IngresoInput, type TipoMovimiento } from './dominio.ts'
 
 /** Clave para comparar valores de catálogo: mayúsculas, sin acentos ni puntuación, espacios únicos. */
 export function claveCatalogo(s: string): string {
@@ -142,4 +142,34 @@ export function parsearHoja(filas: unknown[][]): { registros: RegistroExcel[]; a
     })
   }
   return { registros, advertencias, errores }
+}
+
+/**
+ * A qué valor del catálogo va una variante, según la propuesta y lo que decidió RH.
+ * `decision`: nombre elegido, o 'OTRA' (es otra persona/cosa: se queda como está). Un 'ambiguo' sin decisión lanza error.
+ */
+export function destinoDe(p: Propuesta, decision: string | undefined): string {
+  if (decision === 'OTRA') return p.valor
+  if (decision) return decision
+  if (p.estado === 'ambiguo') throw new Error(`Falta decidir a quién corresponde «${p.valor}».`)
+  return p.destino ?? p.valor
+}
+
+export type IdsCatalogo = Record<'bases' | 'areas' | 'empresas' | 'puestos' | 'reclutadores', Record<string, string>>
+
+/** Registros del Excel → filas listas para la API. `ids` va por claveCatalogo(valor) → id del catálogo. */
+export function construirFilas(registros: RegistroExcel[], ids: IdsCatalogo): IngresoInput[] {
+  return registros.map((r) => {
+    const id = (cat: keyof IdsCatalogo, valor: string) => {
+      const v = ids[cat][claveCatalogo(valor)]
+      if (!v) throw new Error(`Fila ${r.fila}: no se resolvió ${cat.replace(/s$/, '')} «${valor}».`)
+      return v
+    }
+    const { tipo, nota } = mapearMovimiento(r.movimiento)
+    return {
+      nombre: limpiarNombre(r.nombre), base_id: id('bases', r.base), area_id: id('areas', r.area), empresa_id: id('empresas', r.empresa),
+      puesto_id: id('puestos', r.puesto), reclutador_id: id('reclutadores', r.reclutador), fecha_ingreso: r.fecha,
+      tipo_movimiento: tipo, nota, sueldo: r.sueldo === null ? null : { monto: r.sueldo, tipo: inferirTipoSueldo(r.sueldo) },
+    }
+  })
 }
