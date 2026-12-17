@@ -1,6 +1,6 @@
 # Registro de Ingresos FNG — Diseño
 
-Fecha: 2026-12-17 · Estado: pendiente de aprobación de la persona usuaria
+Fecha: 2026-12-17 · Estado: aprobado por la persona usuaria (2026-12-17), con la ampliación de escritorio
 
 ## Intención
 RH de FNG lleva hoy los ingresos de personal en un Excel (`INGRESOS_2026_2.xlsx`, hoja "BASE DE DATOS": 492 ingresos, 2-ene a 15-dic de 2026). Quiere **dejar de llenar Excel**: capturar en línea (ella y su auxiliar) y **ver gráficas del resultado mensual y por reclutador**. Éxito = capturar un ingreso nuevo en menos de 30 s, que las gráficas siempre coincidan con la tabla y que nadie vuelva a escribir "CUATHEMOC".
@@ -52,6 +52,17 @@ Nombre y fecha obligatorios; fecha no más de 7 días en el futuro; mismo nombre
 ## Arquitectura y seguridad (reaprovecha lo aprendido en el sistema anterior)
 SPA Vite + TypeScript + Preact en GitHub Pages; Appwrite (Auth, TablesDB, Realtime). **El navegador solo lee**; toda escritura pasa por **una sola Function `api`** que valida rol/propiedad, aplica control de versión atómico (`incrementRowColumn` con máximo) y escribe auditoría. Desde el día 1: auto-registro cerrado, contraseña ≥ 12 + diccionario/filtradas, sesión 12 h / 3 por usuario, usuarios solo por el Administrador con cambio obligatorio (impuesto en servidor), etiquetas de rol alfanuméricas, CSP estricta, sin secretos en el repo, dependencias sin vulnerabilidades conocidas (SheetJS ≥ 0.20 si se usa Excel).
 
+## Aplicación de escritorio (Electron) — ampliación pedida por la persona usuaria
+**Objetivo:** que RH abra el sistema como una aplicación de Windows, simple y bonita, con el logo de Grupo FNG como ícono, y que **tú decidas cuándo se actualiza**.
+- **Cáscara delgada:** Electron abre una ventana con el sitio publicado (la misma dirección de Pages). Así Appwrite sigue aceptando el origen web ya registrado (un `file://` sería rechazado) y la interfaz no se duplica. Configurable en `desktop/config.json`.
+- **Seguridad de la cáscara:** `contextIsolation` activo, sin `nodeIntegration`, `sandbox`, navegación limitada al origen de FNG (todo lo demás abre en el navegador), una sola ventana/instancia, sin menús técnicos (solo Archivo → Buscar actualizaciones / Salir). Si no hay internet muestra una pantalla amable con "Reintentar".
+- **Ícono:** del logo enviado (500×500) se usa el **emblema circular** como ícono de la app (el texto no se lee a 32 px); el logo completo va en el login y la cabecera. Se generan `icon.ico` (16–256 px) y `icon.png` (512). Si existe una versión de mayor resolución, se reemplaza.
+- **Actualizaciones, dos niveles, ambos bajo tu control:**
+  1. **La interfaz web** cambia solo cuando **tú apruebas el despliegue** (el flujo de publicación exige tu aprobación manual en GitHub antes de publicar).
+  2. **La cáscara** (Electron) se actualiza con `electron-updater` desde **GitHub Releases**: la app **avisa** ("Hay una versión nueva") y solo descarga e instala cuando la persona pulsa **Actualizar ahora** (nada automático); también "Buscar actualizaciones" en el menú. Las versiones nuevas las publicas tú con un flujo que requiere tu aprobación.
+- **Instalador:** un solo clic, **por usuario (sin permisos de administrador)**, acceso directo en escritorio. Se construye en GitHub Actions (`windows-latest`), no aquí.
+- **Límites declarados:** el instalador **no estará firmado** (Windows mostrará "Windows protegió tu PC": Más información → Ejecutar de todas formas; firmarlo cuesta un certificado de pago). **Solo Windows** al inicio (la actualización automática en macOS exige firma de Apple); avísame si usan Mac. En esta máquina no puedo probar el instalador de Windows; se verifica el empaquetado y la app en Linux y el flujo de instalación lo confirma la primera versión publicada.
+
 ## Pruebas
 Unitarias de dominio (semana ISO, normalización, alias, agregaciones de gráficas contra los totales del Excel: p. ej. ENERO = 43, JULIO = 65); Functions con Appwrite simulado; permisos y carreras contra Appwrite real; E2E (login, captura, conflicto, roles, **móvil**); auditoría de seguridad antes de publicar.
 
@@ -59,4 +70,5 @@ Unitarias de dominio (semana ISO, normalización, alias, agregaciones de gráfic
 Proyecto de Appwrite **nuevo** y repo nuevo (limpio, cuota propia de Functions); catálogos con alias; tipo de sueldo diario/mensual inferido por umbral $2,000; semana ISO; SVG propio para gráficas; un ingreso anulado no cuenta en gráficas pero queda en auditoría.
 
 ## Pendiente / del constructor
+- Dirección final del sitio (se conoce al crear el repositorio nuevo y activar Pages).
 Mapeo exacto de los 66 textos de SUS|REP|NC; lista final de unificaciones (la confirma RH en la importación); diseño visual fino (sobrio, igual al sistema anterior).
