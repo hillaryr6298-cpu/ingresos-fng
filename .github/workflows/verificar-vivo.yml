@@ -1,0 +1,17 @@
+name: Verificación en vivo (Appwrite)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  permisos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      # Crea usuarios de prueba por rol, comprueba la matriz de permisos y los borra al terminar.
+      - run: node appwrite/test-permisos.mjs
+        env:
+          APPWRITE_API_KEY: ${{ secrets.APPWRITE_API_KEY }}
