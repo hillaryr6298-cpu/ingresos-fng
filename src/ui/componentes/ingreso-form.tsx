@@ -1,3 +1,4 @@
+import { sueldoAEnviar } from '../../lib/sueldo-form'
 import { useState } from 'preact/hooks'
 import {
   TIPOS_MOVIMIENTO, inferirTipoSueldo, normalizarNombre, parseSueldo, puedeEditar, puedeVerSueldos, validarIngreso,
@@ -35,6 +36,7 @@ export function IngresoForm({ id, onCerrar }: { id: string | null; onCerrar: () 
       puesto_id: existente.puesto_id, reclutador_id: existente.reclutador_id, tipo_movimiento: existente.tipo_movimiento ?? '', nota: existente.nota ?? '',
       monto: sl ? String(sl.monto) : '', tipoSueldo: sl?.tipo ?? 'MENSUAL' }
   })
+  const [inicial] = useState(() => (existente ? { monto: f.monto, tipo: f.tipoSueldo } : null))
   const [tocado, setTocado] = useState(false)
   const [srv, setSrv] = useState<Record<string, string>>({})
   const [aviso, setAviso] = useState('')
@@ -50,7 +52,7 @@ export function IngresoForm({ id, onCerrar }: { id: string | null; onCerrar: () 
   const datos: IngresoInput = {
     nombre: f.nombre, fecha_ingreso: f.fecha_ingreso, empresa_id: f.empresa_id, base_id: f.base_id, area_id: f.area_id, puesto_id: f.puesto_id, reclutador_id: f.reclutador_id,
     tipo_movimiento: f.tipo_movimiento || null, nota: f.nota,
-    ...(verSueldos ? { sueldo: f.monto.trim() ? { monto: monto ?? NaN, tipo: f.tipoSueldo } : existente ? null : undefined } : {}),
+    ...(verSueldos ? { sueldo: sueldoAEnviar(inicial, { monto: f.monto, tipo: f.tipoSueldo }, monto) } : {}),
   }
   const errs = validarIngreso(datos, hoyLocal())
   const err = (campo: string) => srv[campo] ?? (tocado ? errs.find((e) => e.campo === campo)?.mensaje : undefined)

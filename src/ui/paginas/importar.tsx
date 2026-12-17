@@ -80,9 +80,9 @@ export function Importar() {
       }
       const construidas = construirFilas(registros, ids)
       const errores: Aviso[] = []; let validas = 0, existentes = 0
-      const r = await ejecutar<{ validas: number; errores: Aviso[]; existentes: number }>('importar', { filas: construidas })
+      const r = await ejecutar<{ validas: number; errores: Aviso[]; existentes: number }>('importar', { filas: construidas, omitirExistentes: true })
       if (!r.ok) throw new Error(r.mensaje)
-      errores.push(...r.errores); validas = r.validas; existentes = r.existentes
+      errores.push(...r.errores.map((x) => ({ ...x, fila: registros[x.fila - 1]?.fila ?? x.fila }))); validas = r.validas; existentes = r.existentes
       setFilas(construidas); setValidacion({ validas, errores, existentes }); setFase('validado')
     } catch (e) { setMensaje((e as Error).message) }
     finally { setOcupado(false) }
@@ -135,7 +135,7 @@ export function Importar() {
                 <thead><tr><th scope="col">En el Excel</th><th scope="col" class="num">Filas</th><th scope="col">Estado</th><th scope="col">Se guardará como</th></tr></thead>
                 <tbody>{propuestas[cat].map((p) => {
                   const k = claveCatalogo(p.valor)
-                  const opciones = [...new Set([...catalogos.value[cat].map((c) => c.nombre), ...propuestas[cat].filter((x) => x.estado !== 'ambiguo').map((x) => x.destino ?? x.valor)])].sort((a, b) => a.localeCompare(b, 'es'))
+                  const opciones = [...new Set([...catalogos.value[cat].map((c) => c.nombre), ...propuestas[cat].map((x) => x.destino ?? x.valor)])].sort((a, b) => a.localeCompare(b, 'es'))
                   const valor = decisiones[cat][k] ?? (p.estado === 'ambiguo' ? '' : p.destino ?? p.valor)
                   return (
                     <tr key={k}><td>{p.valor}</td><td class="num">{p.ocurrencias}</td>

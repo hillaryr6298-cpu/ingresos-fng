@@ -53,6 +53,12 @@ test('duplicado contra lo ya guardado: error; con omitirExistentes se salta y se
   const ok = await llamar(tdb, 'adm', { filas: [fila(1, { nombre: 'PERSONA 1' }), fila(2)], confirmar: true, omitirExistentes: true })
   assert.equal(ok.status, 200); assert.deepEqual([ok.body.creadas, ok.body.omitidas], [1, 1])
 })
+test('validar con omitirExistentes no marca error a las filas que ya existen (reimportar es idempotente)', async () => {
+  const tdb = montar()
+  await llamar(tdb, 'adm', { filas: [fila(1)], confirmar: true })
+  const r = await llamar(tdb, 'adm', { filas: [fila(1, { nombre: 'PERSONA 1' }), fila(2)], confirmar: false, omitirExistentes: true })
+  assert.equal(r.body.errores.length, 0); assert.deepEqual([r.body.validas, r.body.existentes], [1, 1])
+})
 test('si falla la escritura de una fila se revierte todo el lote (ingresos y sueldos)', async () => {
   const tdb = montar()
   const original = tdb.createRow.bind(tdb)
