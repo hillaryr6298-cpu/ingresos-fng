@@ -1,0 +1,14 @@
+node_modules
+dist
+dist-desktop
+.env
+.env.*
+!.env.example
+*.key
+*.xlsx
+.superpowers
+test-results
+playwright-report
+appwrite/_*.mjs
+appwrite/.build
+appwrite/functions/*/shared

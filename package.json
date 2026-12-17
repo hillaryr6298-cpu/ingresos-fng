@@ -1,0 +1,27 @@
+{
+  "name": "ingresos-fng",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "test:functions": "node --test \"appwrite/functions/*/test/*.test.js\"",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@preact/signals": "2.12.0",
+    "appwrite": "30.1.0",
+    "preact": "11.3.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@preact/preset-vite": "2.10.6",
+    "esbuild": "0.28.2",
+    "node-appwrite": "33.0.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  }
+}
