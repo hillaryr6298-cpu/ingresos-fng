@@ -1,6 +1,6 @@
 import { signal } from '@preact/signals'
 import { useEffect } from 'preact/hooks'
-import { cerrarSesion, comprobarSesion, iniciarTemporizadorInactividad, sesion, sesionActual } from '../lib/auth'
+import { cerrarSesion, comprobarSesion, sesion, sesionActual } from '../lib/auth'
 import { cargarTodo, suscribir } from '../lib/store'
 import { Avisos, avisar } from './componentes/toast'
 import { Layout } from './layout'
@@ -8,7 +8,6 @@ import { CambiarPassword, Login, mensajeLogin } from './paginas/login'
 import { RUTAS } from './rutas'
 
 const hash = signal(location.hash)
-const MINUTOS_INACTIVIDAD = 30
 const REVALIDAR_MS = 5 * 60_000
 
 export function App() {
@@ -22,17 +21,13 @@ export function App() {
   const logueado = !!sesion.value
   useEffect(() => {
     if (!logueado) return
-    const parar = iniciarTemporizadorInactividad(MINUTOS_INACTIVIDAD, async () => {
-      mensajeLogin.value = 'Su sesión se cerró por inactividad.'
-      await cerrarSesion()
-    })
     // Solo se cierra la sesión si es inválida de verdad; un fallo de red no debe expulsar ni hacer perder lo capturado.
     const rev = setInterval(async () => {
       const c = await comprobarSesion()
       if (c.estado === 'invalida') { mensajeLogin.value = 'Su sesión ya no es válida. Inicie sesión de nuevo.'; await cerrarSesion() }
       else if (c.estado === 'ok' && sesion.value && (c.sesion.rol !== sesion.value.rol || c.sesion.nombre !== sesion.value.nombre)) sesion.value = c.sesion
     }, REVALIDAR_MS)
-    return () => { parar(); clearInterval(rev) }
+    return () => clearInterval(rev)
   }, [logueado])
 
   useEffect(() => {

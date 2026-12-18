@@ -51,4 +51,4 @@ Ajustes manuales en GitHub (una vez): *Settings → Pages → Source: GitHub Act
 
 ## Seguridad
 
-Ver `docs/seguridad.md`. Resumen: sin llaves en el sitio, permisos por rol en el servidor, registro cerrado, contraseñas ≥ 12 con revisión de diccionario, sesión de 12 h con cierre por inactividad, auditoría de cada cambio, CSP estricta.
+Ver `docs/seguridad.md`. Resumen: sin llaves en el sitio, permisos por rol en el servidor, registro cerrado, contraseñas ≥ 12 con revisión de diccionario, sesión que se mantiene abierta (hasta 1 año; se cierra solo con «Cerrar sesión» o si se desactiva al usuario), auditoría de cada cambio, CSP estricta.

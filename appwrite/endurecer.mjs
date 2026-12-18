@@ -13,7 +13,7 @@ await paso('rechazar contraseñas del diccionario común', () => p.updatePasswor
 await paso('rechazar contraseñas con datos personales', () => p.updatePasswordPersonalDataPolicy({ enabled: true }))
 await paso('rechazar contraseñas filtradas (Have I Been Pwned)', () => p.updatePasswordPwnedPolicy({ enabled: true, users: true, sessions: false }))
 // Sesiones.
-await paso('sesión máxima de 12 horas', () => p.updateSessionDurationPolicy({ duration: 12 * 3600 }))
+await paso('sesión máxima de 1 año (la sesión se mantiene abierta)', () => p.updateSessionDurationPolicy({ duration: 365 * 24 * 3600 }))
 await paso('máximo 3 sesiones simultáneas por usuario', () => p.updateSessionLimitPolicy({ total: 3 }))
 await paso('cambiar contraseña cierra las demás sesiones', () => p.updateSessionInvalidationPolicy({ enabled: true }))
 // Solo correo + contraseña (y JWT, que usa el propio SDK).
