@@ -68,7 +68,7 @@ export function Ingresos() {
 
   const th = (t: string, extra = '') => <th scope="col" class={extra}>{t}</th>
   return (
-    <section>
+    <section class="tabla-pagina">
       <div class="cabecera">
         <div><h1>Ingresos</h1><p>{cargando.value ? 'Cargando…' : `${lista.length} de ${ingresos.value.filter((i) => !i.anulado).length} ingresos`}</p></div>
         <div class="acciones">
@@ -98,13 +98,13 @@ export function Ingresos() {
               <button class="btn fantasma chico" style="padding:0;height:auto;font:inherit;text-transform:inherit;letter-spacing:inherit" type="button" onClick={() => ordenar('nombre')}>Nombre{flecha('nombre')}</button></th>
             <th scope="col" aria-sort={orden.campo === 'fecha' ? (orden.dir === 1 ? 'ascending' : 'descending') : 'none'}>
               <button class="btn fantasma chico" style="padding:0;height:auto;font:inherit;text-transform:inherit;letter-spacing:inherit" type="button" onClick={() => ordenar('fecha')}>Fecha{flecha('fecha')}</button></th>
-            {th('Mes')}{th('Sem.')}{th('Empresa')}{th('Base')}{th('Área')}{th('Puesto')}{th('Reclutador')}{th('Movimiento')}{verSueldos && th('Sueldo', 'num')}
+            {th('Mes', 'col-mes')}{th('Sem.')}{th('Empresa')}{th('Base')}{th('Área')}{th('Puesto')}{th('Reclutador')}{th('Tipo')}{verSueldos && th('Sueldo', 'num')}
           </tr></thead>
           <tbody>
             {visibles.map((i) => (
               <tr key={i.id} class={i.anulado ? 'anulado' : ''}>
                 <td class="fija"><button type="button" class="enlace-nombre" onClick={() => abrirIngreso(i.id)}>{i.nombre}</button></td>
-                <td class="mono">{fmtFecha(i.fecha_ingreso)}</td><td>{etiquetaMes(mesDeFecha(i.fecha_ingreso))}</td><td class="mono">{semanaISO(i.fecha_ingreso)}</td>
+                <td class="mono">{fmtFecha(i.fecha_ingreso)}</td><td class="col-mes">{etiquetaMes(mesDeFecha(i.fecha_ingreso))}</td><td class="mono">{semanaISO(i.fecha_ingreso)}</td>
                 <td>{de('empresas', i.empresa_id)}</td><td>{de('bases', i.base_id)}</td><td>{de('areas', i.area_id)}</td><td>{de('puestos', i.puesto_id)}</td><td>{de('reclutadores', i.reclutador_id)}</td>
                 <td>{i.tipo_movimiento ? <span class="etiqueta marino">{ETIQUETA_MOVIMIENTO[i.tipo_movimiento]}</span> : ''}{i.anulado && <span class="etiqueta bad sin-tachar" style="margin-left:6px">Anulado</span>}</td>
                 {verSueldos && <td class="num">{sueldos.value[i.id] ? <>{fmtMoneda(sueldos.value[i.id].monto)}<span class="dim"> {sueldos.value[i.id].tipo === 'DIARIO' ? '/día' : '/mes'}</span></> : ''}</td>}

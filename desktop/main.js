@@ -16,7 +16,7 @@ if (!app.requestSingleInstanceLock()) app.quit()
 let ventana = null
 function crearVentana() {
   ventana = new BrowserWindow({
-    width: 1280, height: 800, minWidth: 900, minHeight: 600, show: false, backgroundColor: '#F5F3EE', title: 'Ingresos FNG',
+    width: 1280, height: 800, minWidth: 900, minHeight: 600, show: false, autoHideMenuBar: true, backgroundColor: '#F5F3EE', title: 'Ingresos FNG',
     icon: join(aqui, 'build', 'icon.png'),
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true },
   })

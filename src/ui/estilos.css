@@ -214,3 +214,19 @@ details.datos summary { cursor: pointer; color: var(--marino); font-size: 12.5px
 .cambios dt { color: var(--ink-3); }
 .cambios dd { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 640px) { .cambios > div { grid-template-columns: 1fr; gap: 0; } }
+
+/* Ingresos: la tabla ocupa el alto de la ventana (un solo desplazamiento) y cabe sin barra horizontal en pantallas comunes */
+@media (min-width: 881px) {
+  .shell { grid-template-columns: 220px minmax(0, 1fr); }
+  .contenido { padding: 24px 24px 16px; }
+  .tabla-pagina { display: flex; flex-direction: column; height: calc(100vh - 40px); }
+  .tabla-pagina .tabla-marco { flex: 1; min-height: 0; max-height: none; }
+  .tabla-pagina .barra-filtros, .tabla-pagina .cabecera { flex: none; }
+}
+.tabla-pagina .tabla td { padding: 0 8px; height: 38px; }
+.tabla-pagina .tabla th { padding: 9px 8px; }
+.tabla-pagina .tabla td:nth-child(n+5):not(.num) { max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1500px) { .tabla-pagina .col-mes { display: none; } }
+.tabla-pagina .tabla { font-size: 12.5px; }
+.tabla-pagina .tabla td.fija { white-space: normal; }
+.tabla-pagina .enlace-nombre { max-width: 170px; white-space: normal; line-height: 1.25; overflow: visible; }
