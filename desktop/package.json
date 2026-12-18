@@ -1,7 +1,7 @@
 {
   "name": "ingresos-fng-escritorio",
   "productName": "Ingresos FNG",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Registro de Ingresos de Grupo FNG (aplicación de escritorio)",
   "private": true,
   "type": "module",
