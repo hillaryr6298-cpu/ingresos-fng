@@ -55,3 +55,14 @@ describe('gráficas — reglas', () => {
     expect(ingresosPorReclutador([], { anio: 2026 })).toEqual([])
   })
 })
+
+describe('gráficas — filtro por puesto', () => {
+  it('filtrar por puesto_id deja solo ese puesto', () => {
+    const puesto = ingresos.find((i) => !i.anulado)!.puesto_id
+    const esperado = ingresos.filter((i) => i.puesto_id === puesto && i.fecha_ingreso.startsWith('2026')).length
+    const r = filtrar(ingresos, { anio: 2026, puesto_id: puesto })
+    expect(r.length).toBe(esperado)
+    expect(r.every((i) => i.puesto_id === puesto)).toBe(true)
+    expect(r.length).toBeLessThan(filtrar(ingresos, { anio: 2026 }).length)
+  })
+})

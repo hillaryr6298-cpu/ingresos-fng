@@ -1,13 +1,13 @@
 import { anioDeFecha, mesDeFecha, type IngresoInput } from './dominio.ts'
 
 export type Ingreso = IngresoInput & { id: string; version: number; anulado: boolean; motivo_anulacion?: string }
-export type FiltroGraficas = { anio: number; empresa_id?: string; base_id?: string; area_id?: string }
+export type FiltroGraficas = { anio: number; empresa_id?: string; base_id?: string; area_id?: string; puesto_id?: string }
 
 /** Ingresos que cuentan para las gráficas: del año, con los filtros dados y sin anulados. */
 export function filtrar(ings: Ingreso[], f: FiltroGraficas): Ingreso[] {
   return ings.filter((i) =>
     !i.anulado && anioDeFecha(i.fecha_ingreso) === f.anio &&
-    (!f.empresa_id || i.empresa_id === f.empresa_id) && (!f.base_id || i.base_id === f.base_id) && (!f.area_id || i.area_id === f.area_id))
+    (!f.empresa_id || i.empresa_id === f.empresa_id) && (!f.base_id || i.base_id === f.base_id) && (!f.area_id || i.area_id === f.area_id) && (!f.puesto_id || i.puesto_id === f.puesto_id))
 }
 
 export function ingresosPorMes(ings: Ingreso[], f: FiltroGraficas): number[] {

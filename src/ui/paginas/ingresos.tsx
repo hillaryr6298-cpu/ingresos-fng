@@ -22,6 +22,7 @@ export function Ingresos() {
   const [empresa, setEmpresa] = useState('')
   const [base, setBase] = useState('')
   const [area, setArea] = useState('')
+  const [puesto, setPuesto] = useState('')
   const [rec, setRec] = useState('')
   const [anulados, setAnulados] = useState(false)
   const [orden, setOrden] = useState<Orden>({ campo: 'fecha', dir: -1 })
@@ -41,18 +42,18 @@ export function Ingresos() {
     const nq = normalizarNombre(q)
     const f = ingresos.value.filter((i) =>
       (anulados || !i.anulado) && (!anio || anioDeFecha(i.fecha_ingreso) === Number(anio)) && (!mes || mesDeFecha(i.fecha_ingreso) === Number(mes)) &&
-      (!empresa || i.empresa_id === empresa) && (!base || i.base_id === base) && (!area || i.area_id === area) && (!rec || i.reclutador_id === rec) &&
+      (!empresa || i.empresa_id === empresa) && (!base || i.base_id === base) && (!area || i.area_id === area) && (!puesto || i.puesto_id === puesto) && (!rec || i.reclutador_id === rec) &&
       (!nq || normalizarNombre(i.nombre).includes(nq)))
     return f.sort((a, b) => {
       const x = orden.campo === 'fecha' ? a.fecha_ingreso : a.nombre, y = orden.campo === 'fecha' ? b.fecha_ingreso : b.nombre
       return (x < y ? -1 : x > y ? 1 : a.nombre.localeCompare(b.nombre)) * orden.dir
     })
-  }, [ingresos.value, q, anio, mes, empresa, base, area, rec, anulados, orden])
+  }, [ingresos.value, q, anio, mes, empresa, base, area, puesto, rec, anulados, orden])
 
   const ordenar = (campo: Orden['campo']) => setOrden((o) => ({ campo, dir: o.campo === campo ? (-o.dir as 1 | -1) : campo === 'fecha' ? -1 : 1 }))
   const flecha = (campo: Orden['campo']) => (orden.campo === campo ? (orden.dir === 1 ? ' ↑' : ' ↓') : '')
-  const hayFiltros = q || mes || empresa || base || area || rec || anulados
-  const limpiar = () => { setQ(''); setMes(''); setEmpresa(''); setBase(''); setArea(''); setRec(''); setAnulados(false) }
+  const hayFiltros = q || mes || empresa || base || area || puesto || rec || anulados
+  const limpiar = () => { setQ(''); setMes(''); setEmpresa(''); setBase(''); setArea(''); setPuesto(''); setRec(''); setAnulados(false) }
   const visibles = lista.slice(0, limite)
 
   async function exportar() {
@@ -84,6 +85,7 @@ export function Ingresos() {
         <Sel id="fe" etiqueta="Empresa" valor={empresa} onCambia={setEmpresa} opciones={opts('empresas')} />
         <Sel id="fb" etiqueta="Base" valor={base} onCambia={setBase} opciones={opts('bases')} vacio="Todas" />
         <Sel id="fr" etiqueta="Área" valor={area} onCambia={setArea} opciones={opts('areas')} vacio="Todas" />
+        <Sel id="fp" etiqueta="Puesto" valor={puesto} onCambia={setPuesto} opciones={opts('puestos')} vacio="Todos" />
         <Sel id="fc" etiqueta="Reclutador" valor={rec} onCambia={setRec} opciones={opts('reclutadores')} />
         <label style="display:flex;gap:6px;align-items:center;height:34px;font-size:13px"><input type="checkbox" checked={anulados} onChange={(e) => setAnulados(e.currentTarget.checked)} /> Ver anulados</label>
         {hayFiltros && <button class="btn fantasma" type="button" onClick={limpiar}>Limpiar filtros</button>}

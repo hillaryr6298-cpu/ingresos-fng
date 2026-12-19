@@ -225,8 +225,27 @@ details.datos summary { cursor: pointer; color: var(--marino); font-size: 12.5px
 }
 .tabla-pagina .tabla td { padding: 0 8px; height: 38px; }
 .tabla-pagina .tabla th { padding: 9px 8px; }
-.tabla-pagina .tabla td:nth-child(n+5):not(.num) { max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+.tabla-pagina .tabla td:nth-child(n+5):not(.num) { max-width: 140px; white-space: normal; line-height: 1.25; overflow-wrap: anywhere; }
 @media (max-width: 1500px) { .tabla-pagina .col-mes { display: none; } }
 .tabla-pagina .tabla { font-size: 12.5px; }
 .tabla-pagina .tabla td.fija { white-space: normal; }
 .tabla-pagina .enlace-nombre { max-width: 170px; white-space: normal; line-height: 1.25; overflow: visible; }
+
+/* Menú lateral retráctil (escritorio) */
+.nav-toggle, .nav-sal { display: none; }
+@media (min-width: 881px) {
+  .shell { transition: grid-template-columns 0.18s; }
+  .nav { position: sticky; }
+  .marca { position: relative; }
+  .nav-toggle { display: inline-flex; align-items: center; justify-content: center; position: absolute; top: 26px; right: 8px; width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--nav-line); background: transparent; color: var(--nav-ink); cursor: pointer; font-size: 15px; line-height: 1; }
+  .nav-toggle:hover { background: #2c2f54; }
+  .shell.nav-colapsado { grid-template-columns: 64px minmax(0, 1fr); }
+  .nav-colapsado .nav { padding: 22px 8px 14px; overflow: hidden; }
+  .nav-colapsado .marca { justify-content: center; padding: 0 0 12px; margin-bottom: 36px; }
+  .nav-colapsado .marca-texto, .nav-colapsado .nav-grupo, .nav-colapsado .nav-et, .nav-colapsado .nav-pie .quien, .nav-colapsado .nav-pie .rol { display: none; }
+  .nav-colapsado .nav-toggle { top: 66px; right: auto; left: 50%; transform: translateX(-50%); }
+  .nav-colapsado .nav a { justify-content: center; padding: 10px 0; }
+  .nav-colapsado .nav a svg { width: 18px; height: 18px; }
+  .nav-colapsado .nav-pie { padding: 12px 0 0; }
+  .nav-colapsado .nav-sal { display: inline; }
+}

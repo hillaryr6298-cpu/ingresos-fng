@@ -19,15 +19,16 @@ export function Graficas() {
   const [empresa, setEmpresa] = useState('')
   const [base, setBase] = useState('')
   const [area, setArea] = useState('')
+  const [puesto, setPuesto] = useState('')
 
   const anios = useMemo(() => [...new Set([hoy.getFullYear(), ...ingresos.value.map((i) => anioDeFecha(i.fecha_ingreso))])].sort((a, b) => b - a), [ingresos.value])
-  const f: FiltroGraficas = { anio, ...(empresa && { empresa_id: empresa }), ...(base && { base_id: base }), ...(area && { area_id: area }) }
+  const f: FiltroGraficas = { anio, ...(empresa && { empresa_id: empresa }), ...(base && { base_id: base }), ...(area && { area_id: area }), ...(puesto && { puesto_id: puesto }) }
   const nombreRec = (id: string) => catalogos.value.reclutadores.find((r) => r.id === id)?.nombre ?? id
   const opts = (c: NombreCatalogo) => catalogos.value[c].map((x) => ({ valor: x.id, etiqueta: x.nombre }))
 
-  const meses = useMemo(() => ingresosPorMes(ingresos.value, f), [ingresos.value, anio, empresa, base, area])
-  const porRec = useMemo(() => ingresosPorReclutador(ingresos.value, f).map((r) => ({ nombre: nombreRec(r.reclutador_id), total: r.total })), [ingresos.value, catalogos.value, anio, empresa, base, area])
-  const matriz = useMemo(() => matrizMesReclutador(ingresos.value, f), [ingresos.value, anio, empresa, base, area])
+  const meses = useMemo(() => ingresosPorMes(ingresos.value, f), [ingresos.value, anio, empresa, base, area, puesto])
+  const porRec = useMemo(() => ingresosPorReclutador(ingresos.value, f).map((r) => ({ nombre: nombreRec(r.reclutador_id), total: r.total })), [ingresos.value, catalogos.value, anio, empresa, base, area, puesto])
+  const matriz = useMemo(() => matrizMesReclutador(ingresos.value, f), [ingresos.value, anio, empresa, base, area, puesto])
 
   const total = meses.reduce((a, b) => a + b, 0)
   const esAnioActual = anio === hoy.getFullYear()
@@ -45,7 +46,7 @@ export function Graficas() {
   return (
     <section>
       <div class="cabecera">
-        <div><h1>Gráficas</h1><p>{cargando.value ? 'Cargando…' : `Resultado de ingresos de ${anio}${empresa || base || area ? ' (con filtros)' : ''}.`}</p></div>
+        <div><h1>Gráficas</h1><p>{cargando.value ? 'Cargando…' : `Resultado de ingresos de ${anio}${empresa || base || area || puesto ? ' (con filtros)' : ''}.`}</p></div>
         <div class="acciones">
           <button class="btn" type="button" onClick={() => window.print()}><Icono n="imprimir" /> Imprimir</button>
           <button class="btn primario" type="button" onClick={descargarMatriz} disabled={cargando.value}><Icono n="descargar" /> Descargar Excel</button>
@@ -57,6 +58,7 @@ export function Graficas() {
         <Sel id="ge" etiqueta="Empresa" valor={empresa} onCambia={setEmpresa} opciones={opts('empresas')} />
         <Sel id="gb" etiqueta="Base" valor={base} onCambia={setBase} opciones={opts('bases')} vacio="Todas" />
         <Sel id="gr" etiqueta="Área" valor={area} onCambia={setArea} opciones={opts('areas')} vacio="Todas" />
+        <Sel id="gp" etiqueta="Puesto" valor={puesto} onCambia={setPuesto} opciones={opts('puestos')} vacio="Todos" />
       </div>
 
       <div class="kpis">
