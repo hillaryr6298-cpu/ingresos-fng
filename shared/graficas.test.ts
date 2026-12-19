@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { filtrar, ingresosPorMes, ingresosPorReclutador, matrizMesReclutador, type Ingreso } from './graficas'
+import { filtrar, ingresosPorCampo, ingresosPorMes, ingresosPorReclutador, matrizMesReclutador, type Ingreso } from './graficas'
 import { normalizarNombre } from './dominio'
 import hoja from '../src/lib/__fixtures__/hoja-ingresos.json'
 
@@ -64,5 +64,19 @@ describe('gráficas — filtro por puesto', () => {
     expect(r.length).toBe(esperado)
     expect(r.every((i) => i.puesto_id === puesto)).toBe(true)
     expect(r.length).toBeLessThan(filtrar(ingresos, { anio: 2026 }).length)
+  })
+})
+
+describe('gráficas — ingresos por empresa y por base', () => {
+  it('por empresa suma lo mismo que el total y viene de mayor a menor', () => {
+    const r = ingresosPorCampo(ingresos, { anio: 2026 }, 'empresa_id')
+    expect(r.reduce((a, x) => a + x.total, 0)).toBe(492)
+    expect(r.map((x) => x.total)).toEqual([...r.map((x) => x.total)].sort((a, b) => b - a))
+    expect(new Set(r.map((x) => x.id)).size).toBe(r.length)
+  })
+  it('por base respeta el filtro de empresa', () => {
+    const emp = ingresosPorCampo(ingresos, { anio: 2026 }, 'empresa_id')[0]
+    const r = ingresosPorCampo(ingresos, { anio: 2026, empresa_id: emp.id }, 'base_id')
+    expect(r.reduce((a, x) => a + x.total, 0)).toBe(emp.total)
   })
 })

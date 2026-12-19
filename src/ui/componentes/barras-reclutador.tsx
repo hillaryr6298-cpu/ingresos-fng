@@ -10,7 +10,7 @@ export function BarrasReclutador({ filas }: { filas: { nombre: string; total: nu
   const alto = filas.length * FILA + 8
   const total = filas.reduce((a, f) => a + f.total, 0)
   return (
-    <svg class="grafica" viewBox={`0 0 ${A} ${alto}`} role="img" aria-label={`Ingresos por reclutador: ${total} en total entre ${filas.length} reclutadores`}>
+    <svg class="grafica" viewBox={`0 0 ${A} ${alto}`} role="img" aria-label={`Ingresos: ${total} en total entre ${filas.length} grupos`}>
       {filas.map((f, i) => {
         const y = 4 + i * FILA
         return (

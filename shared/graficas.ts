@@ -36,3 +36,10 @@ export function matrizMesReclutador(ings: Ingreso[], f: FiltroGraficas) {
     .sort((a, b) => b.total - a.total || a.reclutador_id.localeCompare(b.reclutador_id))
   return { filas, totalesMes, total: totalesMes.reduce((a, b) => a + b, 0) }
 }
+
+/** Ingresos agrupados por empresa, base o área (de mayor a menor). */
+export function ingresosPorCampo(ings: Ingreso[], f: FiltroGraficas, campo: 'empresa_id' | 'base_id' | 'area_id'): { id: string; total: number }[] {
+  const m = new Map<string, number>()
+  for (const i of filtrar(ings, f)) m.set(i[campo], (m.get(i[campo]) ?? 0) + 1)
+  return [...m].map(([id, total]) => ({ id, total })).sort((a, b) => b.total - a.total || a.id.localeCompare(b.id))
+}

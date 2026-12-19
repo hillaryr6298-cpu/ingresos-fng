@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'preact/hooks'
 import { anioDeFecha } from '../../../shared/dominio'
-import { ingresosPorMes, ingresosPorReclutador, matrizMesReclutador, type FiltroGraficas } from '../../../shared/graficas'
+import { ingresosPorCampo, ingresosPorMes, ingresosPorReclutador, matrizMesReclutador, type FiltroGraficas } from '../../../shared/graficas'
 import { descargar } from '../../lib/descarga'
 import { exportarMatriz } from '../../lib/excel'
 import { etiquetaMes, hoyISO } from '../../lib/formato'
@@ -28,6 +28,9 @@ export function Graficas() {
 
   const meses = useMemo(() => ingresosPorMes(ingresos.value, f), [ingresos.value, anio, empresa, base, area, puesto])
   const porRec = useMemo(() => ingresosPorReclutador(ingresos.value, f).map((r) => ({ nombre: nombreRec(r.reclutador_id), total: r.total })), [ingresos.value, catalogos.value, anio, empresa, base, area, puesto])
+  const nombreDe = (c: NombreCatalogo, id: string) => catalogos.value[c].find((x) => x.id === id)?.nombre ?? id
+  const porEmpresa = useMemo(() => ingresosPorCampo(ingresos.value, f, 'empresa_id').map((r) => ({ nombre: nombreDe('empresas', r.id), total: r.total })), [ingresos.value, catalogos.value, anio, empresa, base, area, puesto])
+  const porBase = useMemo(() => ingresosPorCampo(ingresos.value, f, 'base_id').map((r) => ({ nombre: nombreDe('bases', r.id), total: r.total })), [ingresos.value, catalogos.value, anio, empresa, base, area, puesto])
   const matriz = useMemo(() => matrizMesReclutador(ingresos.value, f), [ingresos.value, anio, empresa, base, area, puesto])
 
   const total = meses.reduce((a, b) => a + b, 0)
@@ -85,6 +88,29 @@ export function Graficas() {
             <details class="datos"><summary>Ver tabla de datos</summary>
               <table class="tabla" style="margin-top:8px"><thead><tr><th scope="col">Reclutador</th><th scope="col" class="num">Ingresos</th></tr></thead>
                 <tbody>{porRec.map((r) => <tr key={r.nombre}><td>{r.nombre}</td><td class="num">{r.total}</td></tr>)}</tbody></table>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <div class="rejilla-2" style="margin-top:14px">
+        <div class="tarjeta">
+          <div class="tarjeta-cab"><h2>Ingresos por empresa</h2></div>
+          <div class="tarjeta-cuerpo">
+            <BarrasReclutador filas={porEmpresa} />
+            <details class="datos"><summary>Ver tabla de datos</summary>
+              <table class="tabla" style="margin-top:8px"><thead><tr><th scope="col">Empresa</th><th scope="col" class="num">Ingresos</th></tr></thead>
+                <tbody>{porEmpresa.map((r) => <tr key={r.nombre}><td>{r.nombre}</td><td class="num">{r.total}</td></tr>)}</tbody></table>
+            </details>
+          </div>
+        </div>
+        <div class="tarjeta">
+          <div class="tarjeta-cab"><h2>Ingresos por base</h2></div>
+          <div class="tarjeta-cuerpo">
+            <BarrasReclutador filas={porBase} />
+            <details class="datos"><summary>Ver tabla de datos</summary>
+              <table class="tabla" style="margin-top:8px"><thead><tr><th scope="col">Base</th><th scope="col" class="num">Ingresos</th></tr></thead>
+                <tbody>{porBase.map((r) => <tr key={r.nombre}><td>{r.nombre}</td><td class="num">{r.total}</td></tr>)}</tbody></table>
             </details>
           </div>
         </div>
