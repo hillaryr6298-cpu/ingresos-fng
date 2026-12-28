@@ -1,6 +1,6 @@
 import { normalizarNombre, validarIngreso } from '../../../../shared/dominio.ts'
 import { aFila } from '../../_comun/ingresos.js'
-import { DB, ID, Query, autenticar, auditar, envolver, err, respuesta } from '../../_comun/comun.js'
+import { DB, ID, Query, autenticar, auditar, err, respuesta } from '../../_comun/comun.js'
 
 const MAX_VALIDAR = 600   // solo lecturas
 const MAX_CONFIRMAR = 60  // ≈ 3 llamadas por fila: cabe en el límite de 30 s de una ejecución síncrona
@@ -83,5 +83,3 @@ export async function manejar({ tdb, ahora, uid, cuerpo }) {
   }
   return respuesta(200, { ok: true, creadas: ingresosCreados.length, omitidas: omitir.size })
 }
-
-export default envolver(manejar)
