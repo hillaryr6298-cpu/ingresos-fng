@@ -12,9 +12,15 @@ function conexion({ host = '127.0.0.1', port = 3306, socket, user, password, dat
   return { ...base, host, port: Number(port), ...(local ? { allowPublicKeyRetrieval: true } : {}) }
 }
 
-/** Pool de MySQL. Fechas como texto UTC (sin conversiones de zona) y utf8mb4. */
+/**
+ * Pool de MySQL. Fechas como texto UTC (sin conversiones de zona) y utf8mb4.
+ * Cada conexión trabaja en UTC: así CURRENT_TIMESTAMP (alta y cambio de cada fila) coincide con las fechas ISO de la app,
+ * aunque el MySQL esté en otra zona (el de una PC en México, por ejemplo).
+ */
 export function crearPool(cfg) {
-  return mysql.createPool({ ...conexion(cfg), connectionLimit: 5, dateStrings: true, timezone: 'Z', supportBigNumbers: true })
+  const pool = mysql.createPool({ ...conexion(cfg), connectionLimit: 5, dateStrings: true, timezone: 'Z', supportBigNumbers: true })
+  pool.pool.on('connection', (c) => c.query("SET time_zone = '+00:00'"))
+  return pool
 }
 
 /** Ejecuta `esquema.sql` (varias sentencias) sobre la base indicada. */
