@@ -13,7 +13,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm, cache-dependency-path: desktop/package-lock.json }
+        with: { node-version: 24, cache: npm, cache-dependency-path: '**/package-lock.json' }
+      # Las pantallas van dentro de la app: se prueban y construyen primero.
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:functions
+      - run: npm run build
+      - run: node scripts/copiar-sitio.mjs
+        working-directory: desktop
       - run: npm ci
         working-directory: desktop
       - run: npm test
