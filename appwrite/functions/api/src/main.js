@@ -5,7 +5,7 @@ import { manejar as catalogos } from '../../catalogos-admin/src/main.js'
 import { manejar as usuarios } from '../../usuarios-admin/src/main.js'
 import { manejar as password } from '../../cambiar-password/src/main.js'
 import { manejar as importar } from '../../importar/src/main.js'
-import { autenticar, envolver, err } from '../../_comun/comun.js'
+import { autenticar, err } from '../../_comun/comun.js'
 
 const MODULOS = { ingresos, catalogos, usuarios, password, importar }
 
@@ -18,5 +18,3 @@ export async function manejar(ctx) {
   if (yo.debeCambiar && modulo !== 'password') return err(403, 'Debe cambiar su contraseña antes de continuar.')
   return m(ctx)
 }
-
-export default envolver(manejar)
