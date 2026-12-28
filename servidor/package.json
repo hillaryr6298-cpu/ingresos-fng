@@ -1,0 +1,20 @@
+{
+  "name": "ingresos-fng-servidor",
+  "private": true,
+  "version": "1.0.0",
+  "description": "API de Ingresos FNG sobre MySQL (reemplaza a Appwrite)",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "esquema": "node src/esquema.js",
+    "test": "node --test --test-concurrency=1 \"test/*.test.js\""
+  },
+  "dependencies": {
+    "@node-rs/argon2": "^2.2.2",
+    "mysql2": "^3.27.0",
+    "node-appwrite": "^33.1.0"
+  }
+}
