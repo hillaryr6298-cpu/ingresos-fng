@@ -1,6 +1,5 @@
 import type { ErrorValidacion } from '../../shared/dominio'
-import { ExecutionMethod, functions } from './appwrite'
-import { FUNCTION_ID } from './config'
+import { ejecutarModulo } from './puerta'
 
 export type RespuestaApi<T = Record<string, unknown>> =
   | ({ ok: true } & T)
@@ -10,13 +9,10 @@ export type RespuestaApi<T = Record<string, unknown>> =
 export async function ejecutar<T = Record<string, unknown>>(modulo: string, cuerpo: Record<string, unknown>): Promise<RespuestaApi<T>> {
   if (import.meta.env.VITE_DEMO === '1') return (await import('./demo')).ejecutarDemo(modulo, cuerpo) as unknown as RespuestaApi<T>
   try {
-    const e = await functions.createExecution({
-      functionId: FUNCTION_ID, body: JSON.stringify({ modulo, ...cuerpo }), async: false,
-      xpath: '/', method: ExecutionMethod.POST, headers: { 'content-type': 'application/json' },
-    })
-    const body = JSON.parse(e.responseBody || '{}')
-    if (e.responseStatusCode >= 400 || body.ok === false)
-      return { ok: false, status: e.responseStatusCode, mensaje: body.mensaje ?? 'Error del servidor.', errores: body.errores ?? [], actual: body.actual }
+    const { status, datos } = await ejecutarModulo({ modulo, ...cuerpo })
+    const body = datos ?? {}
+    if (status >= 400 || body.ok === false)
+      return { ok: false, status, mensaje: body.mensaje ?? 'Error del servidor.', errores: body.errores ?? [], actual: body.actual }
     return body
   } catch (e) {
     const code = (e as { code?: number })?.code
