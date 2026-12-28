@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'preact/hooks'
-import { Query, tabla, tdb } from '../../lib/appwrite'
-import { DB_ID } from '../../lib/config'
+import { Query, tdb } from '../../lib/puerta'
 import { diferencias, resumenAccion } from '../../lib/auditoria'
 import { Sel } from '../componentes/filtros'
 
@@ -18,7 +17,7 @@ export function Auditoria() {
     try {
       const r: Record<string, any>[] = []
       for (let cursor: string | undefined, n = 0; n < 5; n++) {
-        const { rows } = await tdb.listRows({ databaseId: DB_ID, tableId: tabla('auditoria'), queries: [Query.orderDesc('ts'), Query.limit(100), ...(cursor ? [Query.cursorAfter(cursor)] : [])] })
+        const { rows } = await tdb.listRows({ tableId: 'auditoria', queries: [Query.orderDesc('ts'), Query.limit(100), ...(cursor ? [Query.cursorAfter(cursor)] : [])] })
         r.push(...rows)
         if (rows.length < 100) break
         cursor = rows[rows.length - 1].$id
