@@ -1,31 +1,8 @@
-import { Account, Client, ID, Query, TablesDB, Users } from 'node-appwrite'
-import { conPrefijo } from './prefijo.js'
+import { ID, Query } from './consultas.js'
 
-// Base compartida del proyecto (el plan Free permite una sola); las tablas de este sistema llevan el prefijo `ing_`.
+// Nombre lógico de la base (el adaptador de MySQL lo ignora: la base ya es propia).
 export const DB = 'fng'
-export const PREFIJO_TABLAS = 'ing_'
 export { ID, Query }
-
-/** Clientes de servidor con la API key dinámica que Appwrite inyecta en cada ejecución. */
-export function clientes(req) {
-  const c = new Client()
-    .setEndpoint(process.env.APPWRITE_FUNCTION_API_ENDPOINT)
-    .setProject(process.env.APPWRITE_FUNCTION_PROJECT_ID)
-    .setKey(req.headers['x-appwrite-key'])
-  return { tdb: conPrefijo(new TablesDB(c), PREFIJO_TABLAS), users: new Users(c) }
-}
-
-/** Comprueba correo+contraseña abriendo una sesión efímera con un cliente sin credenciales. */
-export async function verificarPasswordReal(users, email, password) {
-  const anon = new Client().setEndpoint(process.env.APPWRITE_FUNCTION_API_ENDPOINT).setProject(process.env.APPWRITE_FUNCTION_PROJECT_ID)
-  try {
-    const s = await new Account(anon).createEmailPasswordSession({ email, password })
-    await users.deleteSession({ userId: s.userId, sessionId: s.$id })
-    return true
-  } catch {
-    return false
-  }
-}
 
 export const respuesta = (status, body) => ({ status, body })
 export const err = (status, mensaje, errores) =>
@@ -55,7 +32,7 @@ export async function auditar(tdb, yo, { entidad, registro_id, accion, antes, de
   })
 }
 
-/** Traduce el rechazo de una política de contraseña de Appwrite a un mensaje accionable. */
+/** Traduce el rechazo de la política de contraseñas a un mensaje accionable. */
 export function mensajePolitica(msg = '') {
   const m = msg.toLowerCase()
   if (m.includes('exposed') || m.includes('breach')) return 'Esa contraseña aparece en filtraciones públicas; elija otra.'
@@ -66,21 +43,3 @@ export function mensajePolitica(msg = '') {
 }
 export const errorPolitica = (e, campo) =>
   e?.code === 400 ? err(400, mensajePolitica(e.message), [{ campo, mensaje: mensajePolitica(e.message) }]) : null
-
-/** Adaptador de entrada de Appwrite: construye clientes y delega en `manejar`. */
-export function envolver(manejar) {
-  return async ({ req, res, error }) => {
-    try {
-      const { tdb, users } = clientes(req)
-      const r = await manejar({
-        tdb, users, ahora: new Date(), uid: req.headers['x-appwrite-user-id'],
-        verificarPassword: (email, pass) => verificarPasswordReal(users, email, pass),
-        cuerpo: req.bodyJson ?? {},
-      })
-      return res.json(r.body, r.status)
-    } catch (e) {
-      error(String(e?.stack ?? e))
-      return res.json({ ok: false, status: 500, mensaje: 'Error interno.', errores: [] }, 500)
-    }
-  }
-}
