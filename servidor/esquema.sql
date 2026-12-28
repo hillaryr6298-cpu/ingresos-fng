@@ -1,0 +1,120 @@
+-- Esquema de Ingresos FNG en MySQL 8.4. Se puede correr varias veces (CREATE TABLE IF NOT EXISTS).
+-- Los ids, nombres normalizados y correos usan utf8mb4_bin: se comparan exactos, como en Appwrite.
+-- `seq` conserva el orden de alta y sirve para paginar con cursor.
+
+CREATE TABLE IF NOT EXISTS bases (
+  id VARCHAR(36) COLLATE utf8mb4_bin NOT NULL PRIMARY KEY,
+  seq BIGINT UNSIGNED NOT NULL AUTO_INCREMENT UNIQUE,
+  nombre VARCHAR(80) COLLATE utf8mb4_bin NOT NULL,
+  alias JSON NOT NULL,
+  activo TINYINT(1) NOT NULL,
+  creado DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  actualizado DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  UNIQUE KEY u_nombre (nombre)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS areas LIKE bases;
+CREATE TABLE IF NOT EXISTS empresas LIKE bases;
+CREATE TABLE IF NOT EXISTS puestos LIKE bases;
+CREATE TABLE IF NOT EXISTS reclutadores LIKE bases;
+
+CREATE TABLE IF NOT EXISTS ingresos (
+  id VARCHAR(36) COLLATE utf8mb4_bin NOT NULL PRIMARY KEY,
+  seq BIGINT UNSIGNED NOT NULL AUTO_INCREMENT UNIQUE,
+  nombre VARCHAR(160) NOT NULL,
+  nombre_norm VARCHAR(160) COLLATE utf8mb4_bin NOT NULL,
+  base_id VARCHAR(36) COLLATE utf8mb4_bin NOT NULL,
+  area_id VARCHAR(36) COLLATE utf8mb4_bin NOT NULL,
+  empresa_id VARCHAR(36) COLLATE utf8mb4_bin NOT NULL,
+  puesto_id VARCHAR(36) COLLATE utf8mb4_bin NOT NULL,
+  reclutador_id VARCHAR(36) COLLATE utf8mb4_bin NOT NULL,
+  fecha_ingreso DATETIME(3) NOT NULL,
+  anio SMALLINT NOT NULL,
+  mes TINYINT NOT NULL,
+  semana TINYINT NOT NULL,
+  tipo_movimiento VARCHAR(20) NULL,
+  nota VARCHAR(300) NULL,
+  anulado TINYINT(1) NOT NULL,
+  motivo_anulacion VARCHAR(300) NULL,
+  version INT NOT NULL,
+  creado_por VARCHAR(36) COLLATE utf8mb4_bin NOT NULL,
+  creado DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  actualizado DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  UNIQUE KEY u_nombre_fecha (nombre_norm, fecha_ingreso),
+  KEY i_anio (anio),
+  KEY i_reclutador (reclutador_id),
+  KEY i_actualizado (actualizado)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS sueldos (
+  id VARCHAR(36) COLLATE utf8mb4_bin NOT NULL PRIMARY KEY,
+  seq BIGINT UNSIGNED NOT NULL AUTO_INCREMENT UNIQUE,
+  monto DOUBLE NOT NULL,
+  tipo VARCHAR(10) NOT NULL,
+  creado DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  actualizado DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  KEY i_actualizado (actualizado)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS perfiles (
+  id VARCHAR(36) COLLATE utf8mb4_bin NOT NULL PRIMARY KEY,
+  seq BIGINT UNSIGNED NOT NULL AUTO_INCREMENT UNIQUE,
+  nombre VARCHAR(100) NOT NULL,
+  rol VARCHAR(20) NOT NULL,
+  activo TINYINT(1) NOT NULL,
+  email VARCHAR(255) COLLATE utf8mb4_bin NOT NULL,
+  debe_cambiar TINYINT(1) NULL DEFAULT 0,
+  creado DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  actualizado DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS auditoria (
+  id VARCHAR(36) COLLATE utf8mb4_bin NOT NULL PRIMARY KEY,
+  seq BIGINT UNSIGNED NOT NULL AUTO_INCREMENT UNIQUE,
+  ts DATETIME(3) NOT NULL,
+  usuario_id VARCHAR(36) COLLATE utf8mb4_bin NOT NULL,
+  usuario_nombre VARCHAR(100) NOT NULL,
+  entidad VARCHAR(40) NOT NULL,
+  registro_id VARCHAR(36) COLLATE utf8mb4_bin NOT NULL,
+  accion VARCHAR(40) NOT NULL,
+  antes MEDIUMTEXT NULL,
+  despues MEDIUMTEXT NULL,
+  creado DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  actualizado DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  KEY i_ts (ts),
+  KEY i_entidad (entidad),
+  KEY i_registro (registro_id),
+  KEY i_usuario (usuario_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- Acceso (antes lo hacía Appwrite).
+CREATE TABLE IF NOT EXISTS usuarios (
+  id VARCHAR(36) COLLATE utf8mb4_bin NOT NULL PRIMARY KEY,
+  email VARCHAR(255) COLLATE utf8mb4_bin NOT NULL,
+  nombre VARCHAR(128) NOT NULL,
+  hash VARCHAR(1024) NOT NULL,
+  algoritmo VARCHAR(20) NOT NULL,
+  hash_opciones JSON NULL,
+  estado TINYINT(1) NOT NULL DEFAULT 1,
+  etiquetas JSON NULL,
+  creado DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  actualizado DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  UNIQUE KEY u_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS sesiones (
+  token_hash CHAR(64) NOT NULL PRIMARY KEY,
+  usuario_id VARCHAR(36) COLLATE utf8mb4_bin NOT NULL,
+  creada DATETIME(3) NOT NULL,
+  ultimo_uso DATETIME(3) NOT NULL,
+  expira DATETIME(3) NOT NULL,
+  ip VARCHAR(45) NULL,
+  KEY i_usuario (usuario_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS intentos (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  clave VARCHAR(300) COLLATE utf8mb4_bin NOT NULL,
+  momento DATETIME(3) NOT NULL,
+  KEY i_clave (clave, momento)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
