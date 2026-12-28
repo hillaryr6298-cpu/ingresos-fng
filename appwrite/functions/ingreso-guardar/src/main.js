@@ -1,6 +1,6 @@
 import { normalizarNombre, puedeEditar, puedeVerSueldos, validarIngreso } from '../../../../shared/dominio.ts'
 import { aFila, filaADominio, salida } from '../../_comun/ingresos.js'
-import { DB, ID, Query, autenticar, auditar, envolver, err, respuesta } from '../../_comun/comun.js'
+import { DB, ID, Query, autenticar, auditar, err, respuesta } from '../../_comun/comun.js'
 
 const ACCIONES = ['crear', 'actualizar', 'anular', 'restaurar']
 const CATALOGOS = { base_id: ['bases', 'La base'], area_id: ['areas', 'El área'], empresa_id: ['empresas', 'La empresa'], puesto_id: ['puestos', 'El puesto'], reclutador_id: ['reclutadores', 'El reclutador'] }
@@ -119,5 +119,3 @@ export async function manejar({ tdb, ahora, uid, cuerpo }) {
   }, ahora)
   return respuesta(200, { ok: true, doc: salida(nuevo, sueldoDespues) })
 }
-
-export default envolver(manejar)
