@@ -7,8 +7,7 @@ files:
   - main.js
   - seguridad.js
   - actualizador.js
-  - sin-conexion.html
-  - config.json
+  - sitio/**/*
   - build/icon.png
   - package.json
 win:
