@@ -1,0 +1,13 @@
+[Unit]
+Description=Ingresos FNG - API propia (fng.proplastic.com.mx -> 127.0.0.1:3220)
+After=network.target
+
+[Service]
+WorkingDirectory=%h/ingresos-fng/servidor
+ExecStart=/home/arturo-erp-system/.nvm/versions/node/v24.18.0/bin/node src/index.js
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=default.target
