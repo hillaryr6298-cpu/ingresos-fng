@@ -1,6 +1,6 @@
 # Ingresos FNG: datos en el servidor propio (sin Appwrite)
 
-Fecha: 2026-12-28. Estado: diseño para aprobar.
+Fecha: 2026-12-28. Estado: aprobado por el dueño el 2026-12-28 (dirección: fng.proplastic.com.mx).
 
 ## Por qué
 
@@ -42,7 +42,7 @@ App de escritorio (Electron)
   pantallas empaquetadas (app://ingresos)
         |  HTTPS + token de sesión
         v
-https://ingresos-fng.proplastic.com.mx   (sitio "reverse proxy" de CloudPanel, certificado Let's Encrypt)
+https://fng.proplastic.com.mx   (sitio "reverse proxy" de CloudPanel, certificado Let's Encrypt)
         |
         v
 127.0.0.1:3220  servicio Node "ingresos-fng" (systemd de usuario, como los puentes de WhatsApp)
@@ -103,8 +103,8 @@ Misma forma que las tablas de Appwrite, sin prefijo `ing_` (la base ya es propia
 
 ## Lo que hace el dueño (no se puede desde aquí)
 
-- Hostinger (DNS): registro A `ingresos-fng` -> `2.25.89.210`.
-- CloudPanel: sitio nuevo tipo "Reverse Proxy" para `ingresos-fng.proplastic.com.mx` hacia `http://127.0.0.1:3220`, con certificado Let's Encrypt. La cuenta SSH del VPS no tiene permisos de administrador para hacerlo.
+- Hostinger (DNS): registro A `fng` -> `2.25.89.210`.
+- CloudPanel: sitio nuevo tipo "Reverse Proxy" para `fng.proplastic.com.mx` hacia `http://127.0.0.1:3220`, con certificado Let's Encrypt. La cuenta SSH del VPS no tiene permisos de administrador para hacerlo.
 - CloudPanel: base de datos `ingresos_fng` con su usuario. La contraseña la escribe él mismo en el VPS con un comando que se le da (no pasa por el chat).
 - Appwrite: crear la API key de solo lectura y ponerla en una variable de entorno.
 - GitHub: aprobar la publicación de la app 2.0.0 (entorno `produccion`).
