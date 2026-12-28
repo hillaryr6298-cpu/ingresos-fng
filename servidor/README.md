@@ -38,3 +38,13 @@ Restaurar: `gunzip -c archivo.sql.gz | mysql ingresos_fng` (con el usuario de la
 1. En la PC: `node migracion/exportar-appwrite.mjs --llave <archivo con la API key de solo lectura> --salida <archivo.json>`.
 2. Copiar el JSON al servidor y ahí: `node migracion/importar.mjs --archivo <archivo.json> --solo-contar`, luego sin `--solo-contar`.
 3. Se puede repetir el día del cambio para traer lo capturado en medio: no duplica.
+
+## Arrancar desde cero y juntar después (lo que se hizo en diciembre de 2026)
+
+Appwrite quedó bloqueado por el límite de lecturas del plan gratuito, así que la base nueva arrancó vacía:
+
+1. `ssh -t arturo-erp-system@2.25.89.210 bash ingresos-fng/servidor/despliegue/crear-admin.sh`: carga los catálogos iniciales (con los mismos ids que tenía Appwrite) y crea la primera cuenta de administrador. La contraseña se escribe ahí, no pasa por el chat.
+2. Desde la app, ese administrador da de alta a los demás **con el mismo correo que tenían antes**.
+3. Cuando Appwrite se libere: exportar (paso 1 de arriba) y en el servidor `node migracion/importar.mjs --archivo <archivo.json> --juntar --solo-contar`, revisar, y luego sin `--solo-contar`.
+   - Catálogos con el mismo nombre se toman como el mismo; usuarios con el mismo correo se quedan con su cuenta nueva y lo que hicieron antes queda a su nombre.
+   - La misma persona con la misma fecha capturada en las dos bases no se duplica: se queda la captura nueva y se lista para revisarla.
