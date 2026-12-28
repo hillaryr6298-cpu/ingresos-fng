@@ -1,15 +1,21 @@
-import { app, BrowserWindow, Menu, dialog, shell } from 'electron'
+import { app, BrowserWindow, Menu, dialog, net, protocol, shell } from 'electron'
 import electronUpdater from 'electron-updater'
-import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { crearActualizador } from './actualizador.js'
-import { esUrlPermitida } from './seguridad.js'
+import { archivoDelSitio, esUrlPermitida } from './seguridad.js'
 
 const aqui = dirname(fileURLToPath(import.meta.url))
-const { urlSitio } = JSON.parse(readFileSync(join(aqui, 'config.json'), 'utf8'))
-const origenes = [new URL(urlSitio).origin]
+// Las pantallas viajan dentro de la app (carpeta `sitio`, copia de `dist`) y se sirven desde este origen propio.
+// Solo los datos salen a internet: https://fng.proplastic.com.mx (la CSP del sitio no permite otra cosa).
+const ORIGEN = 'app://ingresos'
+const INICIO = `${ORIGEN}/index.html`
+const RAIZ_SITIO = join(aqui, 'sitio')
+const origenes = [ORIGEN]
 const { autoUpdater } = electronUpdater
+
+// Debe registrarse antes de `ready`: origen estándar y seguro (localStorage, fetch y CORS como un sitio https).
+protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }])
 
 if (!app.requestSingleInstanceLock()) app.quit()
 
@@ -22,21 +28,16 @@ function crearVentana() {
   })
   ventana.once('ready-to-show', () => ventana.show())
   const web = ventana.webContents
-  // Enlaces externos y ventanas nuevas: solo dentro del sitio; lo demás, en el navegador del sistema.
+  // Ventanas nuevas: solo dentro de la app; los enlaces https externos, en el navegador del sistema.
   web.setWindowOpenHandler(({ url }) => {
     if (esUrlPermitida(url, origenes)) return { action: 'allow' }
     if (/^https:/i.test(url)) void shell.openExternal(url)
     return { action: 'deny' }
   })
   web.on('will-navigate', (e, url) => {
-    if (url.startsWith('file:') && url.includes('sin-conexion.html')) return
     if (!esUrlPermitida(url, origenes)) { e.preventDefault(); if (/^https:/i.test(url)) void shell.openExternal(url) }
   })
-  web.on('did-fail-load', (_e, codigo, _desc, url, principal) => {
-    if (!principal || codigo === -3) return // -3 = navegación cancelada
-    void ventana.loadFile(join(aqui, 'sin-conexion.html'), { search: `u=${encodeURIComponent(urlSitio)}` })
-  })
-  void ventana.loadURL(urlSitio)
+  void ventana.loadURL(INICIO)
 }
 
 const actualizador = crearActualizador({
@@ -57,6 +58,10 @@ function menu() {
 
 app.on('second-instance', () => { if (ventana) { if (ventana.isMinimized()) ventana.restore(); ventana.focus() } })
 app.whenReady().then(() => {
+  protocol.handle('app', (req) => {
+    const archivo = archivoDelSitio(RAIZ_SITIO, req.url)
+    return archivo ? net.fetch(pathToFileURL(archivo).toString()) : new Response('No encontrado', { status: 404 })
+  })
   menu(); crearVentana()
   if (app.isPackaged) setTimeout(() => void actualizador.buscar(false), 5000)
 })
