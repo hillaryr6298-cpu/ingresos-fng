@@ -1,18 +1,26 @@
 import { readFileSync } from 'node:fs'
 import mysql from 'mysql2/promise'
 
+/**
+ * Cómo llegar a MySQL. Con `socket` se usa el socket de Unix (lo normal en el servidor).
+ * Por TCP solo a la misma máquina se permite pedir la llave RSA de caching_sha2_password: el tráfico no sale del equipo.
+ */
+function conexion({ host = '127.0.0.1', port = 3306, socket, user, password, database }) {
+  const base = { user, password, database, charset: 'utf8mb4' }
+  if (socket) return { ...base, socketPath: socket }
+  const local = ['127.0.0.1', 'localhost', '::1'].includes(host)
+  return { ...base, host, port: Number(port), ...(local ? { allowPublicKeyRetrieval: true } : {}) }
+}
+
 /** Pool de MySQL. Fechas como texto UTC (sin conversiones de zona) y utf8mb4. */
-export function crearPool({ host = '127.0.0.1', port = 3306, user, password, database }) {
-  return mysql.createPool({
-    host, port: Number(port), user, password, database,
-    connectionLimit: 5, dateStrings: true, timezone: 'Z', charset: 'utf8mb4', supportBigNumbers: true,
-  })
+export function crearPool(cfg) {
+  return mysql.createPool({ ...conexion(cfg), connectionLimit: 5, dateStrings: true, timezone: 'Z', supportBigNumbers: true })
 }
 
 /** Ejecuta `esquema.sql` (varias sentencias) sobre la base indicada. */
-export async function crearEsquema({ host = '127.0.0.1', port = 3306, user, password, database }) {
+export async function crearEsquema(cfg) {
   const sql = readFileSync(new URL('../esquema.sql', import.meta.url), 'utf8')
-  const c = await mysql.createConnection({ host, port: Number(port), user, password, database, multipleStatements: true, charset: 'utf8mb4' })
+  const c = await mysql.createConnection({ ...conexion(cfg), multipleStatements: true })
   try { await c.query(sql) } finally { await c.end() }
 }
 
