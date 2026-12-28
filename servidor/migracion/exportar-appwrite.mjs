@@ -36,7 +36,8 @@ async function todas(listar) {
 const datos = { exportado: new Date().toISOString(), proyecto: PROYECTO, tablas: {}, usuarios: [] }
 for (const t of TABLAS) {
   const { filas, total } = await todas((queries) => tdb.listRows({ databaseId: DB, tableId: PREFIJO + t, queries }))
-  if (filas.length !== total) throw new Error(`${t}: se leyeron ${filas.length} de ${total}`)
+  // Appwrite deja de contar en 5000: solo se compara cuando el total es exacto.
+  if (total < 5000 && filas.length !== total) throw new Error(`${t}: se leyeron ${filas.length} de ${total}`)
   datos.tablas[t] = filas
   console.log(`${t.padEnd(13)} ${filas.length}`)
 }
