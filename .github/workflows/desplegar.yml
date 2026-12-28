@@ -1,4 +1,4 @@
-name: Publicar sitio
+name: Pruebas y aviso en GitHub Pages
 on:
   push:
     branches: [main]
@@ -11,22 +11,24 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
-  construir:
+  probar:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
+        with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npm test
       - run: npm run test:functions
       - run: npm run build
+      # Las pantallas ya no se publican en internet: viajan dentro de la app de escritorio.
+      # GitHub Pages solo muestra un aviso para quien todavía abra la versión 1.x.
       - uses: actions/upload-pages-artifact@v3
-        with: { path: dist }
+        with: { path: aviso }
   publicar:
-    needs: construir
+    needs: probar
     runs-on: ubuntu-latest
-    # «produccion» exige aprobación de la persona responsable: la interfaz solo cambia cuando ella lo aprueba.
+    # «produccion» exige aprobación de la persona responsable: el aviso solo se publica cuando ella lo aprueba (día del cambio).
     environment:
       name: produccion
       url: ${{ steps.pages.outputs.page_url }}
