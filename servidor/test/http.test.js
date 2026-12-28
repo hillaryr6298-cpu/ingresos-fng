@@ -81,6 +81,7 @@ test('lecturas por rol: consulta no ve sueldos ni auditoría; admin sí', async 
   assert.equal((await pedir('/filas/perfiles/con', { token: con })).json.rol, 'consulta')
   assert.equal((await pedir('/filas/usuarios', { token: adm })).status, 404, 'la tabla de contraseñas no se puede leer')
   assert.equal((await pedir('/filas/ingresos?q=basura', { token: adm })).status, 400)
+  assert.equal((await pedir('/filas/perfiles/%E0%A4%A', { token: adm })).status, 400)
 })
 
 test('/cambios: devuelve lo modificado desde la fecha; sueldos solo a quien puede verlos', async () => {
@@ -91,6 +92,18 @@ test('/cambios: devuelve lo modificado desde la fecha; sueldos solo a quien pued
   assert.equal(r2.json.sueldos.length, 1)
   assert.equal((await pedir('/cambios?desde=2999-01-01T00:00:00Z', { token: cap })).json.ingresos.length, 0)
   assert.equal((await pedir('/cambios?desde=ayer', { token: cap })).status, 400)
+})
+
+test('/cambios con "desde" de hace un minuto trae lo que se acaba de guardar (la base guarda en UTC)', async () => {
+  const cap = await entrar('cap')
+  const desde = new Date(Date.now() - 60_000).toISOString()
+  const r = await pedir('/api', { metodo: 'POST', token: cap, cuerpo: { modulo: 'ingresos', accion: 'crear', datos: datos({ nombre: 'Recién Guardada', fecha_ingreso: '2026-12-11', sueldo: { monto: 280, tipo: 'DIARIO' } }) } })
+  assert.equal(r.status, 200, JSON.stringify(r.json))
+  const c = await pedir(`/cambios?desde=${encodeURIComponent(desde)}`, { token: cap })
+  assert.ok(c.json.ingresos.some((f) => f.$id === r.json.doc.id), 'el ingreso nuevo aparece')
+  assert.ok(c.json.sueldos.some((f) => f.$id === r.json.doc.id), 'su sueldo también')
+  const delFuturo = await pedir(`/cambios?desde=${encodeURIComponent(new Date(Date.now() + 3_600_000).toISOString())}`, { token: cap })
+  assert.equal(delFuturo.json.ingresos.length, 0)
 })
 
 test('cambio de contraseña obligatorio y luego cierra las sesiones', async () => {
