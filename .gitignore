@@ -13,3 +13,4 @@ appwrite/_*.mjs
 appwrite/.build
 appwrite/functions/*/shared
 *.zip
+desktop/sitio
