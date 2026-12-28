@@ -113,7 +113,11 @@ export function crearApp({ pool, acceso, origenes = [], ahora = () => new Date()
       if (!Object.hasOwn(LECTURA, tabla)) return fallo(res, 404, 'Tabla no encontrada.')
       if (!LECTURA[tabla](yo.perfil.rol)) return fallo(res, 403, 'Sin permiso para leer esa información.')
       try {
-        if (id) return enviar(res, 200, await tdb.getRow({ tableId: tabla, rowId: decodeURIComponent(id) }))
+        if (id) {
+          let rowId
+          try { rowId = decodeURIComponent(id) } catch { return fallo(res, 400, 'Id no válido.') }
+          return enviar(res, 200, await tdb.getRow({ tableId: tabla, rowId }))
+        }
         return enviar(res, 200, await tdb.listRows({ tableId: tabla, queries: url.searchParams.getAll('q') }))
       } catch (e) {
         if (e.code === 404 || e.code === 400) return fallo(res, e.code, e.message)
