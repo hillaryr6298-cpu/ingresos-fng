@@ -1,5 +1,5 @@
 import { validarPassword } from '../../../../shared/dominio.ts'
-import { DB, autenticar, auditar, envolver, err, errorPolitica, respuesta } from '../../_comun/comun.js'
+import { DB, autenticar, auditar, err, errorPolitica, respuesta } from '../../_comun/comun.js'
 
 export async function manejar({ tdb, users, ahora, uid, cuerpo, verificarPassword }) {
   const { yo, fallo } = await autenticar(tdb, uid)
@@ -23,5 +23,3 @@ export async function manejar({ tdb, users, ahora, uid, cuerpo, verificarPasswor
   await auditar(tdb, yo, { entidad: 'perfiles', registro_id: yo.uid, accion: 'cambiar_password', antes: null, despues: null }, ahora)
   return respuesta(200, { ok: true })
 }
-
-export default envolver(manejar)
