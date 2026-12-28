@@ -1,7 +1,6 @@
 import { signal } from '@preact/signals'
 import type { Rol } from '../../shared/dominio'
-import { account, tabla, tdb } from './appwrite'
-import { DB_ID } from './config'
+import { account, tdb } from './puerta'
 import { clasificarError } from './errores'
 
 export { iniciarTemporizadorInactividad } from './inactividad'
@@ -19,7 +18,7 @@ export async function comprobarSesion(): Promise<Comprobacion> {
   if (import.meta.env.VITE_DEMO === '1') return { estado: 'ok', sesion: (await import('./demo')).sesionDemo() }
   try {
     const u = await account.get()
-    const p = await tdb.getRow({ databaseId: DB_ID, tableId: tabla('perfiles'), rowId: u.$id })
+    const p = await tdb.getRow({ tableId: 'perfiles', rowId: u.$id })
     if (!p.activo) {
       await account.deleteSession({ sessionId: 'current' }).catch(() => {})
       return { estado: 'invalida' }
