@@ -1,5 +1,5 @@
 import { ROLES, etiquetaDeRol, validarPassword } from '../../../../shared/dominio.ts'
-import { DB, ID, autenticar, auditar, envolver, err, errorPolitica, respuesta } from '../../_comun/comun.js'
+import { DB, ID, autenticar, auditar, err, errorPolitica, respuesta } from '../../_comun/comun.js'
 
 const reEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const ok = (extra = {}) => respuesta(200, { ok: true, ...extra })
@@ -102,5 +102,3 @@ export async function manejar({ tdb, users, ahora, uid, cuerpo }) {
       return err(400, 'Acción no válida.')
   }
 }
-
-export default envolver(manejar)
