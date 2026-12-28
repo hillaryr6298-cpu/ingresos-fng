@@ -1,6 +1,6 @@
 import { limpiarNombre } from '../../../../shared/dominio.ts'
 import { claveCatalogo } from '../../../../shared/importacion.ts'
-import { DB, Query, autenticar, auditar, envolver, err, respuesta } from '../../_comun/comun.js'
+import { DB, Query, autenticar, auditar, err, respuesta } from '../../_comun/comun.js'
 
 const CATALOGOS = ['bases', 'areas', 'empresas', 'puestos', 'reclutadores']
 const MAX_NOMBRE = 80
@@ -63,5 +63,3 @@ export async function manejar({ tdb, ahora, uid, cuerpo }) {
   await aud(id, 'agregar_alias', { alias: fila.alias ?? [] }, { alias: nuevos })
   return respuesta(200, { ok: true })
 }
-
-export default envolver(manejar)
