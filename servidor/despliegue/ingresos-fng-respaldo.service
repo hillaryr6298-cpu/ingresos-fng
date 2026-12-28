@@ -1,0 +1,6 @@
+[Unit]
+Description=Ingresos FNG - respaldo diario de la base
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash %h/ingresos-fng/servidor/despliegue/respaldo.sh
